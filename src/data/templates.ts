@@ -565,3 +565,117 @@ function buildAudioBannerTemplate(): Artboard[] {
           { left: 80, top: 510, width: 240, height: 64, rx: 6, ry: 6, fill: '#E85D4A' },
           'aud-cta',
           'Button Base'
+        ),
+        makeTextbox('PRE-ORDER NOW', {
+          left: 95,
+          top: 528,
+          width: 210,
+          textAlign: 'center',
+          fontFamily: 'JetBrains Mono',
+          fontSize: 20,
+          fontWeight: '600',
+          fill: '#FFFFFF',
+        }, 'aud-cta-txt', 'Button Label'),
+      ]),
+    },
+  ];
+}
+
+function buildBusinessCardTemplate(): Artboard[] {
+  return [
+    {
+      id: 'tpl-card-1',
+      name: 'Front',
+      width: 1050,
+      height: 600,
+      background: defaultBackground('#FAF6F0'),
+      fabricJson: serializeObjects([
+        makeRect(
+          { left: 0, top: 0, width: 28, height: 600, fill: '#E85D4A' },
+          'bc-spine',
+          'Coral Spine'
+        ),
+        makeTextbox('ELENA VANCE', {
+          left: 90,
+          top: 120,
+          width: 700,
+          fontFamily: 'Bricolage Grotesque',
+          fontSize: 54,
+          fontWeight: '700',
+          fill: '#1E1C1A',
+        }, 'bc-name', 'Name'),
+        makeTextbox('Principal Creative Director', {
+          left: 90,
+          top: 192,
+          width: 600,
+          fontFamily: 'Plus Jakarta Sans',
+          fontSize: 26,
+          fill: '#57524C',
+        }, 'bc-role', 'Title'),
+        makeLine([90, 390, 950, 390], { stroke: '#E6DFD3', strokeWidth: 2 }, 'bc-line', 'Divider'),
+        makeTextbox('elena@nordatelier.studio · +1 (415) 555-0194', {
+          left: 90,
+          top: 430,
+          width: 850,
+          fontFamily: 'JetBrains Mono',
+          fontSize: 22,
+          fill: '#1E1C1A',
+        }, 'bc-contact', 'Contact Details'),
+      ]),
+    },
+    {
+      id: 'tpl-card-2',
+      name: 'Back',
+      width: 1050,
+      height: 600,
+      background: defaultBackground('#1E1C1A'),
+      fabricJson: serializeObjects([
+        makeCircle(
+          { left: 525, top: 265, radius: 68, fill: '#E85D4A', originX: 'center', originY: 'center' },
+          'bc-dot',
+          'Coral Mark'
+        ),
+        makeTextbox('NORD ATELIER', {
+          left: 525,
+          top: 365,
+          width: 600,
+          originX: 'center',
+          textAlign: 'center',
+          fontFamily: 'Bricolage Grotesque',
+          fontSize: 36,
+          fontWeight: '700',
+          charSpacing: 160,
+          fill: '#FAF6F0',
+        }, 'bc-brand', 'Studio Wordmark'),
+      ]),
+    },
+  ];
+}
+
+function buildStoryInviteTemplate(): Artboard[] {
+  return [
+    {
+      id: 'tpl-story-1',
+      name: 'Event Story',
+      width: 1080,
+      height: 1920,
+      background: {
+        type: 'linear',
+        color: '#FAF6F0',
+        gradientStart: '#FAF6F0',
+        gradientEnd: '#FCE9E6',
+        gradientAngle: 160,
+      },
+      fabricJson: serializeObjects([
+        makeCircle(
+          { left: 540, top: 560, radius: 310, fill: '#E85D4A', originX: 'center', originY: 'center' },
+          'st-circle',
+          'Coral Halo'
+        ),
+        makeTextbox('OPEN\nSTUDIO\nNIGHT', {
+          left: 110,
+          top: 390,
+          width: 860,
+          textAlign: 'center',
+          fontFamily: 'Bricolage Grotesque',
+          fontSize: 132,
