@@ -452,3 +452,116 @@ function buildPitchDeckTemplate(): Artboard[] {
         makeTextbox('3.4×', {
           left: 140,
           top: 360,
+          width: 350,
+          fontFamily: 'Bricolage Grotesque',
+          fontSize: 96,
+          fontWeight: '700',
+          fill: '#E85D4A',
+        }, 'pt2-m1', 'Metric Value 1'),
+        makeTextbox('Faster campaign handoff across regional studios', {
+          left: 140,
+          top: 500,
+          width: 340,
+          fontFamily: 'Plus Jakarta Sans',
+          fontSize: 28,
+          lineHeight: 1.4,
+          fill: '#3F3B36',
+        }, 'pt2-d1', 'Metric Copy 1'),
+        makeRect(
+          { left: 585, top: 300, width: 430, height: 420, rx: 16, ry: 16, fill: '#FFFFFF', stroke: '#E6DFD3', strokeWidth: 2 },
+          'pt2-card2',
+          'Metric Card 2'
+        ),
+        makeTextbox('100%', {
+          left: 625,
+          top: 360,
+          width: 350,
+          fontFamily: 'Bricolage Grotesque',
+          fontSize: 96,
+          fontWeight: '700',
+          fill: '#1E1C1A',
+        }, 'pt2-m2', 'Metric Value 2'),
+        makeTextbox('Token parity between print guidelines and web layouts', {
+          left: 625,
+          top: 500,
+          width: 340,
+          fontFamily: 'Plus Jakarta Sans',
+          fontSize: 28,
+          lineHeight: 1.4,
+          fill: '#3F3B36',
+        }, 'pt2-d2', 'Metric Copy 2'),
+        makeRect(
+          { left: 1070, top: 300, width: 430, height: 420, rx: 16, ry: 16, fill: '#1E1C1A' },
+          'pt2-card3',
+          'Metric Card 3'
+        ),
+        makeTextbox('42', {
+          left: 1110,
+          top: 360,
+          width: 350,
+          fontFamily: 'Bricolage Grotesque',
+          fontSize: 96,
+          fontWeight: '700',
+          fill: '#FAF6F0',
+        }, 'pt2-m3', 'Metric Value 3'),
+        makeTextbox('Reusable brand templates ready for instant export', {
+          left: 1110,
+          top: 500,
+          width: 340,
+          fontFamily: 'Plus Jakarta Sans',
+          fontSize: 28,
+          lineHeight: 1.4,
+          fill: '#D5CCC0',
+        }, 'pt2-d3', 'Metric Copy 3'),
+      ]),
+    },
+  ];
+}
+
+function buildAudioBannerTemplate(): Artboard[] {
+  return [
+    {
+      id: 'tpl-audio-1',
+      name: 'Launch Banner',
+      width: 1280,
+      height: 720,
+      background: defaultBackground('#151311'),
+      fabricJson: serializeObjects([
+        makeRect(
+          { left: 740, top: 0, width: 540, height: 720, fill: '#E85D4A' },
+          'aud-panel',
+          'Coral Accent Strip'
+        ),
+        makePolygon(
+          [
+            { x: 0, y: 0 },
+            { x: 180, y: 0 },
+            { x: 90, y: 156 },
+          ],
+          { left: 920, top: 280, fill: '#151311', opacity: 0.16 },
+          'aud-geo',
+          'Geometric Cut'
+        ),
+        makeTextbox('SERIES ONE\nSTUDIO MONITOR', {
+          left: 80,
+          top: 140,
+          width: 600,
+          fontFamily: 'Oswald',
+          fontSize: 88,
+          fontWeight: '700',
+          lineHeight: 1.04,
+          fill: '#FAF6F0',
+        }, 'aud-head', 'Product Title'),
+        makeTextbox('Precision acoustic engineering in anodized matte charcoal.', {
+          left: 80,
+          top: 370,
+          width: 560,
+          fontFamily: 'DM Sans',
+          fontSize: 28,
+          lineHeight: 1.4,
+          fill: '#D5CCC0',
+        }, 'aud-sub', 'Product Tagline'),
+        makeRect(
+          { left: 80, top: 510, width: 240, height: 64, rx: 6, ry: 6, fill: '#E85D4A' },
+          'aud-cta',
+          'Button Base'
