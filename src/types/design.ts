@@ -49,3 +49,55 @@ export interface DesignProject {
   artboards: Artboard[];
 }
 
+export interface ProjectFolder {
+  id: string;
+  ownerId: string;
+  name: string;
+  color: string;
+  createdAt: number;
+}
+
+export interface AssetItem {
+  id: string;
+  ownerId: string;
+  name: string;
+  dataUrl: string;
+  width: number;
+  height: number;
+  sizeBytes: number;
+  createdAt: number;
+  isBuiltIn?: boolean;
+}
+
+export interface BrandColor {
+  id: string;
+  name: string;
+  hex: string;
+}
+
+export interface BrandKit {
+  id: string;
+  ownerId: string;
+  name: string;
+  colors: BrandColor[];
+  headingFont: string;
+  bodyFont: string;
+  notes: string;
+  updatedAt: number;
+}
+
+export interface ProjectSnapshot {
+  id: string;
+  projectId: string;
+  ownerId: string;
+  label: string;
+  createdAt: number;
+  artboards: Artboard[];
+  thumbnailDataUrl: string;
+}
+
+export type TemplateCategory =
+  | 'All'
+  | 'Social Media'
+  | 'Editorial & Print'
+  | 'Branding'
