@@ -101,3 +101,55 @@ export type TemplateCategory =
   | 'Social Media'
   | 'Editorial & Print'
   | 'Branding'
+  | 'Presentations';
+
+export interface TemplateDefinition {
+  id: string;
+  title: string;
+  category: Exclude<TemplateCategory, 'All'>;
+  width: number;
+  height: number;
+  description: string;
+  accentColor: string;
+  previewImageUrl?: string;
+  artboards: Artboard[];
+}
+
+export interface StorageStats {
+  totalBytes: number;
+  projectsCount: number;
+  assetsCount: number;
+  snapshotsCount: number;
+  brandKitsCount: number;
+  quotaEstimateBytes: number;
+}
+
+export interface WorkspaceBackupPayload {
+  app: 'DesignSphere';
+  version: 1;
+  exportedAt: number;
+  ownerEmail: string;
+  projects: DesignProject[];
+  folders: ProjectFolder[];
+  brandKits: BrandKit[];
+  assets: AssetItem[];
+  snapshots: ProjectSnapshot[];
+}
+
+export type DashboardTab =
+  | 'all'
+  | 'recent'
+  | 'favorites'
+  | 'templates'
+  | 'brand-kit'
+  | 'palettes'
+  | 'assets'
+  | 'settings';
+
+export type AppRoute =
+  | { page: 'landing' }
+  | { page: 'login'; reason?: string }
+  | { page: 'register' }
+  | { page: 'forgot-password' }
+  | { page: 'dashboard'; tab?: DashboardTab; folderId?: string | null }
+  | { page: 'editor'; projectId: string };
