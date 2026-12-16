@@ -211,3 +211,110 @@ export function BrandKitView({
                     </div>
                   ))}
                 </div>
+
+                <form onSubmit={addColor} className="mt-4 flex flex-wrap items-end gap-3">
+                  <div>
+                    <label className="block text-[11px] font-semibold text-[#57524C] mb-1">
+                      Color
+                    </label>
+                    <input
+                      type="color"
+                      value={newColorHex}
+                      onChange={(e) => setNewColorHex(e.target.value)}
+                      className="w-10 h-9 rounded border border-[#D5CCC0] bg-white cursor-pointer"
+                    />
+                  </div>
+                  <div className="flex-1 min-w-[160px]">
+                    <label htmlFor="bk-new-color-name" className="block text-[11px] font-semibold text-[#57524C] mb-1">
+                      Swatch Label
+                    </label>
+                    <input
+                      id="bk-new-color-name"
+                      type="text"
+                      value={newColorName}
+                      onChange={(e) => setNewColorName(e.target.value)}
+                      placeholder="e.g., Warm Coral"
+                      className="w-full px-3 py-2 text-xs bg-[#FAF6F0] border border-[#D5CCC0] rounded-lg"
+                    />
+                  </div>
+                  <button
+                    type="submit"
+                    className="px-4 py-2 text-xs font-semibold text-white bg-[#1E1C1A] hover:bg-[#2D2A27] rounded-lg whitespace-nowrap"
+                  >
+                    Add Swatch
+                  </button>
+                </form>
+              </div>
+
+              {/* Typography Pairing */}
+              <div className="grid sm:grid-cols-2 gap-4 pt-4 border-t border-[#E6DFD3]">
+                <div>
+                  <label htmlFor="bk-heading-font" className="block text-xs font-semibold text-[#3F3B36] mb-1.5">
+                    Heading Typeface
+                  </label>
+                  <select
+                    id="bk-heading-font"
+                    value={activeKit.headingFont}
+                    onChange={(e) => updateActive({ headingFont: e.target.value })}
+                    className="w-full px-3 py-2 text-sm bg-[#FAF6F0] border border-[#D5CCC0] rounded-lg"
+                  >
+                    {STUDIO_FONTS.map((f) => (
+                      <option key={f.value} value={f.value}>
+                        {f.label}
+                      </option>
+                    ))}
+                  </select>
+                  <p
+                    className="mt-2.5 text-lg font-bold text-[#1E1C1A]"
+                    style={{ fontFamily: activeKit.headingFont }}
+                  >
+                    Aa Bb Cc — Editorial Headline
+                  </p>
+                </div>
+
+                <div>
+                  <label htmlFor="bk-body-font" className="block text-xs font-semibold text-[#3F3B36] mb-1.5">
+                    Body Typeface
+                  </label>
+                  <select
+                    id="bk-body-font"
+                    value={activeKit.bodyFont}
+                    onChange={(e) => updateActive({ bodyFont: e.target.value })}
+                    className="w-full px-3 py-2 text-sm bg-[#FAF6F0] border border-[#D5CCC0] rounded-lg"
+                  >
+                    {STUDIO_FONTS.map((f) => (
+                      <option key={f.value} value={f.value}>
+                        {f.label}
+                      </option>
+                    ))}
+                  </select>
+                  <p
+                    className="mt-2.5 text-sm text-[#57524C]"
+                    style={{ fontFamily: activeKit.bodyFont }}
+                  >
+                    Clean paragraph legibility across print and digital layouts.
+                  </p>
+                </div>
+              </div>
+
+              {/* Brand Guidelines Notes */}
+              <div className="pt-4 border-t border-[#E6DFD3]">
+                <label htmlFor="bk-notes" className="block text-xs font-semibold text-[#3F3B36] mb-1.5">
+                  Usage Notes
+                </label>
+                <textarea
+                  id="bk-notes"
+                  rows={3}
+                  value={activeKit.notes}
+                  onChange={(e) => updateActive({ notes: e.target.value })}
+                  placeholder="Spacing rules, contrast notes, or client voice guidelines..."
+                  className="w-full px-3 py-2 text-sm bg-[#FAF6F0] border border-[#D5CCC0] rounded-lg"
+                />
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
