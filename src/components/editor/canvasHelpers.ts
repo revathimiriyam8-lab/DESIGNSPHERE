@@ -114,3 +114,119 @@ export function styleObjectControls(obj: FabricObject): void {
 }
 
 export interface SnapGuide {
+  orientation: 'v' | 'h';
+  position: number;
+}
+
+export function computeSnapping(
+  moving: FabricObject,
+  canvas: Canvas,
+  threshold = 6
+): SnapGuide[] {
+  const guides: SnapGuide[] = [];
+  const cw = canvas.getWidth();
+  const ch = canvas.getHeight();
+  const bound = moving.getBoundingRect();
+  const mLeft = bound.left;
+  const mRight = bound.left + bound.width;
+  const mCenterX = bound.left + bound.width / 2;
+  const mTop = bound.top;
+  const mBottom = bound.top + bound.height;
+  const mCenterY = bound.top + bound.height / 2;
+
+  const vTargets: number[] = [0, cw / 2, cw];
+  const hTargets: number[] = [0, ch / 2, ch];
+
+  for (const other of canvas.getObjects()) {
+    if (other === moving || (other as { data?: string }).data === '__crop_frame__') continue;
+    const ob = other.getBoundingRect();
+    vTargets.push(ob.left, ob.left + ob.width / 2, ob.left + ob.width);
+    hTargets.push(ob.top, ob.top + ob.height / 2, ob.top + ob.height);
+  }
+
+  let dx = 0;
+  let snappedV: number | null = null;
+  for (const t of vTargets) {
+    if (Math.abs(mCenterX - t) < threshold) {
+      dx = t - mCenterX;
+      snappedV = t;
+      break;
+    }
+    if (Math.abs(mLeft - t) < threshold) {
+      dx = t - mLeft;
+      snappedV = t;
+      break;
+    }
+    if (Math.abs(mRight - t) < threshold) {
+      dx = t - mRight;
+      snappedV = t;
+      break;
+    }
+  }
+  if (snappedV !== null) {
+    moving.set('left', (moving.left || 0) + dx);
+    guides.push({ orientation: 'v', position: snappedV });
+  }
+
+  let dy = 0;
+  let snappedH: number | null = null;
+  for (const t of hTargets) {
+    if (Math.abs(mCenterY - t) < threshold) {
+      dy = t - mCenterY;
+      snappedH = t;
+      break;
+    }
+    if (Math.abs(mTop - t) < threshold) {
+      dy = t - mTop;
+      snappedH = t;
+      break;
+    }
+    if (Math.abs(mBottom - t) < threshold) {
+      dy = t - mBottom;
+      snappedH = t;
+      break;
+    }
+  }
+  if (snappedH !== null) {
+    moving.set('top', (moving.top || 0) + dy);
+    guides.push({ orientation: 'h', position: snappedH });
+  }
+
+  if (snappedV !== null || snappedH !== null) {
+    moving.setCoords();
+  }
+  return guides;
+}
+
+export function alignObjects(
+  canvas: Canvas,
+  direction: 'left' | 'centerH' | 'right' | 'top' | 'centerV' | 'bottom'
+): void {
+  const active = canvas.getActiveObject();
+  if (!active) return;
+
+  const cw = canvas.getWidth();
+  const ch = canvas.getHeight();
+  const rect = active.getBoundingRect();
+
+  let dx = 0;
+  let dy = 0;
+  if (direction === 'left') dx = -rect.left;
+  if (direction === 'centerH') dx = cw / 2 - (rect.left + rect.width / 2);
+  if (direction === 'right') dx = cw - (rect.left + rect.width);
+  if (direction === 'top') dy = -rect.top;
+  if (direction === 'centerV') dy = ch / 2 - (rect.top + rect.height / 2);
+  if (direction === 'bottom') dy = ch - (rect.top + rect.height);
+
+  active.set({
+    left: (active.left || 0) + dx,
+    top: (active.top || 0) + dy,
+  });
+  active.setCoords();
+  canvas.requestRenderAll();
+}
+
+export function groupSelectedObjects(canvas: Canvas): boolean {
+  const active = canvas.getActiveObject();
+  if (!active || !(active instanceof ActiveSelection)) return false;
+
