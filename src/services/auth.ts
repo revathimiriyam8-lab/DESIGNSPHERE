@@ -313,3 +313,109 @@ export async function registerUser(params: {
     });
   }
 
+  return saveSession(user);
+}
+
+export async function loginUser(email: string, password: string): Promise<AuthSession> {
+  await ensureDemoUserExists();
+
+  const cleanEmail = email.trim().toLowerCase();
+  if (!cleanEmail || !password) {
+    throw new Error('Email and password are required.');
+  }
+
+  const user = await getUserByEmail(cleanEmail);
+  if (!user) {
+    throw new Error('No local account matches that email address.');
+  }
+
+  const candidateHash = await hashPassword(password, user.salt);
+  if (candidateHash !== user.passwordHash) {
+    throw new Error('Incorrect password. Please try again.');
+  }
+
+  return saveSession(user);
+}
+
+export async function loginWithDemoAccount(): Promise<AuthSession> {
+  const demoUser = await ensureDemoUserExists();
+  await seedStarterWorkspace(demoUser.id);
+  return saveSession(demoUser);
+}
+
+export async function verifyEmailForReset(email: string): Promise<{ exists: boolean; name?: string }> {
+  await ensureDemoUserExists();
+  const user = await getUserByEmail(email.trim().toLowerCase());
+  if (!user) return { exists: false };
+  return { exists: true, name: user.name };
+}
+
+export async function resetLocalPassword(email: string, newPassword: string): Promise<void> {
+  if (newPassword.length < 6) {
+    throw new Error('New password must be at least 6 characters.');
+  }
+  const user = await getUserByEmail(email.trim().toLowerCase());
+  if (!user) {
+    throw new Error('Account not found.');
+  }
+  const salt = generateSalt();
+  const passwordHash = await hashPassword(newPassword, salt);
+  await putInStore<UserAccount>('users', {
+    ...user,
+    salt,
+    passwordHash,
+  });
+}
+
+export async function updateUserProfile(
+  userId: string,
+  updates: { name: string; roleTitle: string }
+): Promise<AuthSession> {
+  const current = getStoredSession();
+  if (!current || current.userId !== userId) {
+    throw new Error('Your session has expired. Please log in again.');
+  }
+  const user = await getUserByEmail(current.email);
+  if (!user) {
+    throw new Error('Account record could not be found.');
+  }
+  const cleanName = updates.name.trim();
+  if (cleanName.length < 2) {
+    throw new Error('Name must be at least 2 characters.');
+  }
+  const updatedUser: UserAccount = {
+    ...user,
+    name: cleanName,
+    roleTitle: updates.roleTitle.trim() || 'Designer',
+  };
+  await putInStore('users', updatedUser);
+  return saveSession(updatedUser, Math.max(60000, current.expiresAt - Date.now()));
+}
+
+export async function changeUserPassword(
+  userId: string,
+  currentPassword: string,
+  newPassword: string
+): Promise<void> {
+  const session = getStoredSession();
+  if (!session || session.userId !== userId) {
+    throw new Error('Session expired. Please log in again.');
+  }
+  const user = await getUserByEmail(session.email);
+  if (!user) throw new Error('Account not found.');
+
+  const currentHash = await hashPassword(currentPassword, user.salt);
+  if (currentHash !== user.passwordHash) {
+    throw new Error('Current password is incorrect.');
+  }
+  if (newPassword.length < 6) {
+    throw new Error('New password must be at least 6 characters.');
+  }
+  const salt = generateSalt();
+  const passwordHash = await hashPassword(newPassword, salt);
+  await putInStore<UserAccount>('users', {
+    ...user,
+    salt,
+    passwordHash,
+  });
+}
