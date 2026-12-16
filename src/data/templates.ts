@@ -338,3 +338,117 @@ function buildBotanicalBrandTemplate(): Artboard[] {
             left: 110,
             top: 790,
             width: 780,
+            fontFamily: 'Plus Jakarta Sans',
+            fontSize: 28,
+            lineHeight: 1.45,
+            fill: '#57524C',
+          },
+          'bot-sub',
+          'Description'
+        ),
+        makeRect(
+          { left: 110, top: 920, width: 250, height: 56, rx: 8, ry: 8, fill: '#1E1C1A' },
+          'bot-btn',
+          'CTA Pill'
+        ),
+        makeTextbox('EXPLORE SERIES 04', {
+          left: 130,
+          top: 936,
+          width: 210,
+          textAlign: 'center',
+          fontFamily: 'JetBrains Mono',
+          fontSize: 18,
+          fontWeight: '600',
+          fill: '#FAF6F0',
+        }, 'bot-btn-text', 'CTA Label'),
+      ]),
+    },
+  ];
+}
+
+function buildPitchDeckTemplate(): Artboard[] {
+  return [
+    {
+      id: 'tpl-pitch-1',
+      name: 'Title Slide',
+      width: 1600,
+      height: 900,
+      background: defaultBackground('#1E1C1A'),
+      fabricJson: serializeObjects([
+        makeCircle(
+          { left: 1290, top: 450, radius: 340, fill: '#2D2A27', originX: 'center', originY: 'center' },
+          'pt-orbit',
+          'Background Orbit'
+        ),
+        makeCircle(
+          { left: 1290, top: 450, radius: 190, fill: '#E85D4A', originX: 'center', originY: 'center' },
+          'pt-core',
+          'Coral Core'
+        ),
+        makeTextbox('DESIGN SYSTEM\nARCHITECTURE', {
+          left: 110,
+          top: 220,
+          width: 820,
+          fontFamily: 'Bricolage Grotesque',
+          fontSize: 92,
+          fontWeight: '700',
+          lineHeight: 1.02,
+          fill: '#FAF6F0',
+        }, 'pt-title', 'Slide Title'),
+        makeTextbox(
+          'Q4 Product Strategy & Visual Language Guidelines for Cross-Platform Teams.',
+          {
+            left: 110,
+            top: 460,
+            width: 680,
+            fontFamily: 'Plus Jakarta Sans',
+            fontSize: 32,
+            lineHeight: 1.45,
+            fill: '#D5CCC0',
+          },
+          'pt-sub',
+          'Subtitle'
+        ),
+        makeLine([110, 660, 740, 660], { stroke: '#3F3B36', strokeWidth: 2 }, 'pt-rule', 'Footer Line'),
+        makeTextbox('PRESENTED BY STUDIO NORTH · 2026', {
+          left: 110,
+          top: 700,
+          width: 600,
+          fontFamily: 'JetBrains Mono',
+          fontSize: 22,
+          fill: '#E85D4A',
+        }, 'pt-meta', 'Presenter'),
+      ]),
+    },
+    {
+      id: 'tpl-pitch-2',
+      name: 'Metrics & Roadmap',
+      width: 1600,
+      height: 900,
+      background: defaultBackground('#FAF6F0'),
+      fabricJson: serializeObjects([
+        makeTextbox('KEY OUTCOMES', {
+          left: 100,
+          top: 90,
+          width: 500,
+          fontFamily: 'JetBrains Mono',
+          fontSize: 22,
+          fill: '#E85D4A',
+        }, 'pt2-kicker', 'Kicker'),
+        makeTextbox('Built for multi-channel consistency', {
+          left: 100,
+          top: 135,
+          width: 1100,
+          fontFamily: 'Bricolage Grotesque',
+          fontSize: 64,
+          fontWeight: '700',
+          fill: '#1E1C1A',
+        }, 'pt2-h2', 'Section Heading'),
+        makeRect(
+          { left: 100, top: 300, width: 430, height: 420, rx: 16, ry: 16, fill: '#FFFFFF', stroke: '#E6DFD3', strokeWidth: 2 },
+          'pt2-card1',
+          'Metric Card 1'
+        ),
+        makeTextbox('3.4×', {
+          left: 140,
+          top: 360,
