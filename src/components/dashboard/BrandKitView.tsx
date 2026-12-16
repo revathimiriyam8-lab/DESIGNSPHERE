@@ -104,3 +104,110 @@ export function BrandKitView({
           <p className="text-sm text-[#57524C] mt-1">
             Create your first brand kit to keep colors and fonts synced across your designs.
           </p>
+          <button
+            type="button"
+            onClick={createNewKit}
+            className="mt-4 px-4 py-2 text-xs font-semibold text-white bg-[#E85D4A] rounded-lg"
+          >
+            Create First Brand Kit
+          </button>
+        </div>
+      ) : (
+        <div className="grid lg:grid-cols-12 gap-6">
+          <div className="lg:col-span-4 space-y-2">
+            {brandKits.map((kit) => {
+              const isSelected = activeKit?.id === kit.id;
+              return (
+                <button
+                  key={kit.id}
+                  type="button"
+                  onClick={() => setSelectedId(kit.id)}
+                  className={`w-full text-left p-4 rounded-xl border transition-colors ${
+                    isSelected
+                      ? 'bg-white border-[#E85D4A]'
+                      : 'bg-[#FAF6F0] border-[#E6DFD3] hover:bg-white'
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-semibold text-sm text-[#1E1C1A] truncate">{kit.name}</span>
+                    <span className="text-xs font-mono text-[#756F67] tabular-nums">
+                      {kit.colors.length} colors
+                    </span>
+                  </div>
+                  <div className="mt-2.5 flex items-center gap-1.5">
+                    {kit.colors.slice(0, 6).map((c) => (
+                      <span
+                        key={c.id}
+                        className="w-5 h-5 rounded-md border border-black/10"
+                        style={{ backgroundColor: c.hex }}
+                      />
+                    ))}
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+
+          {activeKit && (
+            <div className="lg:col-span-8 bg-white border border-[#E6DFD3] rounded-2xl p-6 space-y-6">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-[#E6DFD3]">
+                <div className="flex-1">
+                  <label htmlFor="bk-name" className="block text-xs font-semibold text-[#57524C] mb-1">
+                    Brand Kit Name
+                  </label>
+                  <input
+                    id="bk-name"
+                    type="text"
+                    value={activeKit.name}
+                    onChange={(e) => updateActive({ name: e.target.value })}
+                    className="w-full px-3 py-2 text-base font-display font-bold bg-[#FAF6F0] border border-[#D5CCC0] rounded-lg text-[#1E1C1A]"
+                  />
+                </div>
+                {brandKits.length > 1 && (
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      await onDeleteKit(activeKit.id);
+                      showToast('Brand kit removed', 'info');
+                    }}
+                    className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-[#B33828] bg-[#FCE9E6] hover:bg-[#FCE9E6]/80 rounded-lg self-end"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                    Delete Kit
+                  </button>
+                )}
+              </div>
+
+              {/* Color Swatches */}
+              <div>
+                <h3 className="text-sm font-semibold text-[#1E1C1A] mb-3">Brand Swatches</h3>
+                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+                  {activeKit.colors.map((c) => (
+                    <div
+                      key={c.id}
+                      className="border border-[#E6DFD3] rounded-xl p-2.5 bg-[#FAF6F0] flex flex-col gap-2"
+                    >
+                      <div className="flex items-center justify-between">
+                        <input
+                          type="color"
+                          value={c.hex}
+                          onChange={(e) => updateColor(c.id, e.target.value)}
+                          aria-label={`Pick color for ${c.name}`}
+                          className="w-8 h-8 rounded cursor-pointer border-0 bg-transparent p-0"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => removeColor(c.id)}
+                          aria-label={`Remove ${c.name}`}
+                          className="text-[#756F67] hover:text-[#B33828] p-1"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                      <div>
+                        <p className="text-xs font-semibold text-[#1E1C1A] truncate">{c.name}</p>
+                        <p className="text-[11px] font-mono text-[#57524C]">{c.hex}</p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
