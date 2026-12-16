@@ -208,3 +208,108 @@ export async function seedStarterWorkspace(ownerId: string): Promise<void> {
     ownerId,
     title: 'Q4 Design System Deck',
     folderId: folderBrand.id,
+    isFavorite: false,
+    createdAt: Date.now() - 86400000,
+    updatedAt: Date.now() - 3600000 * 14,
+    thumbnailDataUrl: '',
+    activeArtboardId: tplPitch.artboards[0].id,
+    artboards: clonedArtboards(tplPitch.artboards),
+  };
+
+  await putInStore('projects', project1);
+  await putInStore('projects', project2);
+  await putInStore('projects', project3);
+
+  const initialSnapshot: ProjectSnapshot = {
+    id: generateId('snp'),
+    projectId: project1.id,
+    ownerId,
+    label: 'Initial Exhibition Grid',
+    createdAt: Date.now() - 3600000 * 5,
+    artboards: clonedArtboards(tplPoster.artboards),
+    thumbnailDataUrl: project1.thumbnailDataUrl,
+  };
+  await putInStore('snapshots', initialSnapshot);
+}
+
+export async function ensureDemoUserExists(): Promise<UserAccount> {
+  const existing = await getUserByEmail(DEMO_CREDENTIALS.email);
+  if (existing) {
+    return existing;
+  }
+  const salt = generateSalt();
+  const passwordHash = await hashPassword(DEMO_CREDENTIALS.password, salt);
+  const demoUser: UserAccount = {
+    id: 'usr-demo-studio',
+    email: DEMO_CREDENTIALS.email,
+    name: DEMO_CREDENTIALS.name,
+    roleTitle: DEMO_CREDENTIALS.roleTitle,
+    avatarUrl: '/src/assets/images/avatar_creative_director_1797395704635.jpg',
+    passwordHash,
+    salt,
+    createdAt: Date.now(),
+  };
+  await putInStore('users', demoUser);
+  await seedStarterWorkspace(demoUser.id);
+  return demoUser;
+}
+
+export async function registerUser(params: {
+  name: string;
+  email: string;
+  password: string;
+  roleTitle?: string;
+  seedSamples?: boolean;
+}): Promise<AuthSession> {
+  const cleanEmail = params.email.trim().toLowerCase();
+  const cleanName = params.name.trim();
+  if (!cleanName || cleanName.length < 2) {
+    throw new Error('Please enter your full name (at least 2 characters).');
+  }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+    throw new Error('Please enter a valid email address.');
+  }
+  if (params.password.length < 6) {
+    throw new Error('Password must be at least 6 characters.');
+  }
+
+  const existing = await getUserByEmail(cleanEmail);
+  if (existing) {
+    throw new Error('An account with this email already exists in this browser.');
+  }
+
+  const salt = generateSalt();
+  const passwordHash = await hashPassword(params.password, salt);
+
+  const user: UserAccount = {
+    id: generateId('usr'),
+    email: cleanEmail,
+    name: cleanName,
+    roleTitle: params.roleTitle?.trim() || 'Designer',
+    passwordHash,
+    salt,
+    createdAt: Date.now(),
+  };
+
+  await putInStore('users', user);
+
+  if (params.seedSamples) {
+    await seedStarterWorkspace(user.id);
+  } else {
+    // Create one default personal brand kit so Brand Kit tab is immediately useful
+    await putInStore<BrandKit>('brandKits', {
+      id: generateId('bk'),
+      ownerId: user.id,
+      name: `${cleanName.split(' ')[0]}'s Studio Palette`,
+      colors: [
+        { id: 'c1', name: 'Coral Accent', hex: '#E85D4A' },
+        { id: 'c2', name: 'Warm Cream', hex: '#FAF6F0' },
+        { id: 'c3', name: 'Charcoal', hex: '#1E1C1A' },
+      ],
+      headingFont: 'Bricolage Grotesque',
+      bodyFont: 'Plus Jakarta Sans',
+      notes: 'Starter workspace palette.',
+      updatedAt: Date.now(),
+    });
+  }
+
