@@ -111,3 +111,117 @@ export const VECTOR_ICON_PRESETS: VectorIconPreset[] = [
   {
     id: 'hexagon',
     name: 'Hexagon',
+    path: 'M 50 4 L 90 27 L 90 73 L 50 96 L 10 73 L 10 27 Z',
+  },
+  {
+    id: 'arch',
+    name: 'Studio Arch',
+    path: 'M 15 95 L 15 45 C 15 22 30 6 50 6 C 70 6 85 22 85 45 L 85 95 L 68 95 L 68 46 C 68 32 60 23 50 23 C 40 23 32 32 32 46 L 32 95 Z',
+  },
+  {
+    id: 'badge-check',
+    name: 'Check Mark',
+    path: 'M 14 54 L 38 78 L 86 24 L 76 14 L 38 58 L 24 44 Z',
+  },
+  {
+    id: 'heart',
+    name: 'Heart',
+    path: 'M 50 88 C 50 88 8 62 8 34 C 8 18 20 8 34 8 C 42 8 48 13 50 18 C 52 13 58 8 66 8 C 80 8 92 18 92 34 C 92 62 50 88 50 88 Z',
+  },
+  {
+    id: 'bolt',
+    name: 'Lightning Bolt',
+    path: 'M 56 4 L 18 54 L 46 54 L 40 96 L 82 44 L 54 44 Z',
+  },
+];
+
+export function defaultBackground(color = '#FFFFFF'): ArtboardBackground {
+  return {
+    type: 'solid',
+    color,
+    gradientStart: '#FAF6F0',
+    gradientEnd: '#FCE9E6',
+    gradientAngle: 135,
+  };
+}
+
+function serializeObjects(objects: Array<Record<string, unknown>>): Record<string, unknown> {
+  return {
+    version: '7.4.0',
+    objects,
+  };
+}
+
+function makeRect(opts: Record<string, unknown>, id: string, name: string) {
+  const r = new Rect(opts as ConstructorParameters<typeof Rect>[0]);
+  return { ...r.toObject(), id, name, locked: false };
+}
+
+function makeCircle(opts: Record<string, unknown>, id: string, name: string) {
+  const c = new Circle(opts as ConstructorParameters<typeof Circle>[0]);
+  return { ...c.toObject(), id, name, locked: false };
+}
+
+function makePolygon(points: Array<{ x: number; y: number }>, opts: Record<string, unknown>, id: string, name: string) {
+  const p = new Polygon(points, opts as ConstructorParameters<typeof Polygon>[1]);
+  return { ...p.toObject(), id, name, locked: false };
+}
+
+function makeLine(coords: [number, number, number, number], opts: Record<string, unknown>, id: string, name: string) {
+  const l = new Line(coords, opts as ConstructorParameters<typeof Line>[1]);
+  return { ...l.toObject(), id, name, locked: false };
+}
+
+function makeTextbox(text: string, opts: Record<string, unknown>, id: string, name: string) {
+  const t = new Textbox(text, opts as ConstructorParameters<typeof Textbox>[1]);
+  return { ...t.toObject(), id, name, locked: false };
+}
+
+export function createBlankArtboard(
+  name = 'Artboard 1',
+  width = 1080,
+  height = 1080,
+  bgColor = '#FFFFFF'
+): Artboard {
+  return {
+    id: `ab-${crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2, 10)}`,
+    name,
+    width,
+    height,
+    background: defaultBackground(bgColor),
+    fabricJson: serializeObjects([]),
+  };
+}
+
+function buildEditorialPosterTemplate(): Artboard[] {
+  const gradRect = new Rect({
+    left: 90,
+    top: 90,
+    width: 1020,
+    height: 1420,
+    rx: 28,
+    ry: 28,
+    fill: new Gradient({
+      type: 'linear',
+      gradientUnits: 'percentage',
+      coords: { x1: 0, y1: 0, x2: 1, y2: 1 },
+      colorStops: [
+        { offset: 0, color: '#FAF6F0' },
+        { offset: 1, color: '#F3EDE2' },
+      ],
+    }),
+    stroke: '#1E1C1A',
+    strokeWidth: 2,
+  });
+
+  return [
+    {
+      id: 'tpl-editorial-1',
+      name: 'Poster Front',
+      width: 1200,
+      height: 1600,
+      background: defaultBackground('#FAF6F0'),
+      fabricJson: serializeObjects([
+        { ...gradRect.toObject(), id: 'ed-frame', name: 'Poster Frame', locked: false },
+        makeCircle(
+          { left: 600, top: 520, radius: 260, fill: '#E85D4A', originX: 'center', originY: 'center' },
