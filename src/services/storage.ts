@@ -112,3 +112,117 @@ export async function getById<T extends { id: string }>(
   const db = await openDB();
   if (!db) {
     return readFallbackStore<T>(storeName).find((item) => item.id === id) || null;
+  }
+
+  return new Promise((resolve) => {
+    try {
+      const tx = db.transaction(storeName, 'readonly');
+      const req = tx.objectStore(storeName).get(id);
+      req.onsuccess = () => resolve((req.result as T) || null);
+      req.onerror = () => resolve(null);
+    } catch {
+      resolve(null);
+    }
+  });
+}
+
+export async function putInStore<T extends { id: string }>(
+  storeName: StoreName,
+  record: T
+): Promise<void> {
+  const db = await openDB();
+  if (!db) {
+    const existing = readFallbackStore<T>(storeName);
+    const idx = existing.findIndex((i) => i.id === record.id);
+    if (idx >= 0) existing[idx] = record;
+    else existing.push(record);
+    writeFallbackStore(storeName, existing);
+    return;
+  }
+
+  return new Promise((resolve, reject) => {
+    try {
+      const tx = db.transaction(storeName, 'readwrite');
+      tx.objectStore(storeName).put(record);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error || new Error('Failed to write record'));
+    } catch (err) {
+      reject(err);
+    }
+  });
+}
+
+export async function deleteFromStore(storeName: StoreName, id: string): Promise<void> {
+  const db = await openDB();
+  if (!db) {
+    const existing = readFallbackStore<{ id: string }>(storeName).filter((i) => i.id !== id);
+    writeFallbackStore(storeName, existing);
+    return;
+  }
+
+  return new Promise((resolve, reject) => {
+    try {
+      const tx = db.transaction(storeName, 'readwrite');
+      tx.objectStore(storeName).delete(id);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error || new Error('Failed to delete record'));
+    } catch (err) {
+      reject(err);
+    }
+  });
+}
+
+export async function getUserByEmail(email: string): Promise<UserAccount | null> {
+  const normalized = email.trim().toLowerCase();
+  const users = await getAllFromStore<UserAccount>('users');
+  return users.find((u) => u.email.toLowerCase() === normalized) || null;
+}
+
+export async function getWorkspaceStats(ownerId: string): Promise<StorageStats> {
+  const [projects, assets, snapshots, brandKits] = await Promise.all([
+    getByOwner<DesignProject>('projects', ownerId),
+    getByOwner<AssetItem>('assets', ownerId),
+    getByOwner<ProjectSnapshot>('snapshots', ownerId),
+    getByOwner<BrandKit>('brandKits', ownerId),
+  ]);
+
+  const jsonBytes = new Blob([
+    JSON.stringify({ projects, assets, snapshots, brandKits }),
+  ]).size;
+
+  let quotaEstimateBytes = 50 * 1024 * 1024;
+  if (typeof navigator !== 'undefined' && navigator.storage?.estimate) {
+    try {
+      const est = await navigator.storage.estimate();
+      if (est.quota) {
+        quotaEstimateBytes = Math.min(est.quota, 250 * 1024 * 1024);
+      }
+    } catch {
+      // keep default
+    }
+  }
+
+  return {
+    totalBytes: jsonBytes,
+    projectsCount: projects.length,
+    assetsCount: assets.length,
+    snapshotsCount: snapshots.length,
+    brandKitsCount: brandKits.length,
+    quotaEstimateBytes,
+  };
+}
+
+export async function exportWorkspaceBackup(
+  ownerId: string,
+  ownerEmail: string
+): Promise<WorkspaceBackupPayload> {
+  const [projects, folders, brandKits, assets, snapshots] = await Promise.all([
+    getByOwner<DesignProject>('projects', ownerId),
+    getByOwner<ProjectFolder>('folders', ownerId),
+    getByOwner<BrandKit>('brandKits', ownerId),
+    getByOwner<AssetItem>('assets', ownerId),
+    getByOwner<ProjectSnapshot>('snapshots', ownerId),
+  ]);
+
+  return {
+    app: 'DesignSphere',
