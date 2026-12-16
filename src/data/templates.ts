@@ -225,3 +225,116 @@ function buildEditorialPosterTemplate(): Artboard[] {
         { ...gradRect.toObject(), id: 'ed-frame', name: 'Poster Frame', locked: false },
         makeCircle(
           { left: 600, top: 520, radius: 260, fill: '#E85D4A', originX: 'center', originY: 'center' },
+          'ed-sun',
+          'Coral Sun'
+        ),
+        makeRect(
+          { left: 430, top: 470, width: 340, height: 470, rx: 170, ry: 170, fill: '#1E1C1A' },
+          'ed-arch',
+          'Charcoal Arch'
+        ),
+        makeRect(
+          { left: 485, top: 540, width: 230, height: 400, rx: 115, ry: 115, fill: '#FAF6F0' },
+          'ed-arch-cut',
+          'Arch Inner'
+        ),
+        makeTextbox('AUTUMN\nDESIGN\nFORUM', {
+          left: 150,
+          top: 150,
+          width: 720,
+          fontFamily: 'Bricolage Grotesque',
+          fontSize: 108,
+          fontWeight: '700',
+          lineHeight: 0.96,
+          fill: '#1E1C1A',
+        }, 'ed-title', 'Headline'),
+        makeTextbox('2026 EDITION · SAN FRANCISCO', {
+          left: 150,
+          top: 1040,
+          width: 900,
+          fontFamily: 'JetBrains Mono',
+          fontSize: 28,
+          fontWeight: '500',
+          charSpacing: 120,
+          fill: '#E85D4A',
+        }, 'ed-kicker', 'Edition Tag'),
+        makeLine([150, 1110, 1050, 1110], { stroke: '#1E1C1A', strokeWidth: 2 }, 'ed-rule', 'Divider Rule'),
+        makeTextbox(
+          'An exhibition celebrating tactile print, spatial typography, and independent digital craft.',
+          {
+            left: 150,
+            top: 1150,
+            width: 860,
+            fontFamily: 'Plus Jakarta Sans',
+            fontSize: 34,
+            lineHeight: 1.4,
+            fill: '#3F3B36',
+          },
+          'ed-body',
+          'Exhibition Copy'
+        ),
+        makeTextbox('ATELIER PAVILION · OCT 14–18', {
+          left: 150,
+          top: 1380,
+          width: 600,
+          fontFamily: 'Plus Jakarta Sans',
+          fontSize: 24,
+          fontWeight: '600',
+          fill: '#1E1C1A',
+        }, 'ed-venue', 'Venue Details'),
+      ]),
+    },
+  ];
+}
+
+function buildBotanicalBrandTemplate(): Artboard[] {
+  return [
+    {
+      id: 'tpl-botanical-1',
+      name: 'Square Launch Post',
+      width: 1080,
+      height: 1080,
+      background: defaultBackground('#F3EDE2'),
+      fabricJson: serializeObjects([
+        makeRect(
+          { left: 60, top: 60, width: 960, height: 960, fill: '#FAF6F0', stroke: '#D5CCC0', strokeWidth: 2, rx: 16, ry: 16 },
+          'bot-card',
+          'Warm Card'
+        ),
+        makeRect(
+          { left: 100, top: 100, width: 880, height: 480, fill: '#E6DFD3', rx: 12, ry: 12 },
+          'bot-photo-frame',
+          'Accent Surface'
+        ),
+        makeCircle(
+          { left: 540, top: 340, radius: 140, fill: '#E85D4A', opacity: 0.9, originX: 'center', originY: 'center' },
+          'bot-circle',
+          'Coral Seal'
+        ),
+        makeTextbox('SOLIS', {
+          left: 540,
+          top: 300,
+          width: 280,
+          textAlign: 'center',
+          originX: 'center',
+          fontFamily: 'Playfair Display',
+          fontSize: 64,
+          fontWeight: '700',
+          fill: '#FAF6F0',
+        }, 'bot-monogram', 'Brand Mark'),
+        makeTextbox('Small-Batch Botanical Skincare', {
+          left: 110,
+          top: 630,
+          width: 860,
+          fontFamily: 'Playfair Display',
+          fontSize: 58,
+          fontWeight: '700',
+          lineHeight: 1.15,
+          fill: '#1E1C1A',
+        }, 'bot-headline', 'Collection Title'),
+        makeTextbox(
+          'Cold-pressed botanical oils bottled in matte stoneware. Formulated without synthetic fragrance.',
+          {
+            left: 110,
+            top: 790,
+            width: 780,
