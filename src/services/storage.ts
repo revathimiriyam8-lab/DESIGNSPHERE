@@ -226,3 +226,118 @@ export async function exportWorkspaceBackup(
 
   return {
     app: 'DesignSphere',
+    version: 1,
+    exportedAt: Date.now(),
+    ownerEmail,
+    projects,
+    folders,
+    brandKits,
+    assets,
+    snapshots,
+  };
+}
+
+export async function restoreWorkspaceBackup(
+  ownerId: string,
+  rawJson: string
+): Promise<{ importedProjects: number; importedFolders: number; importedKits: number; importedAssets: number }> {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(rawJson);
+  } catch {
+    throw new Error('Invalid JSON file. Please choose a valid DesignSphere backup.');
+  }
+
+  const payload = parsed as Partial<WorkspaceBackupPayload>;
+  if (payload?.app !== 'DesignSphere' || !Array.isArray(payload.projects)) {
+    throw new Error('This file does not match the DesignSphere workspace backup format.');
+  }
+
+  const folderIdMap = new Map<string, string>();
+  let importedFolders = 0;
+  for (const folder of payload.folders || []) {
+    if (!folder || typeof folder.name !== 'string') continue;
+    const newId = `fld-${crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2, 10)}`;
+    folderIdMap.set(folder.id, newId);
+    await putInStore<ProjectFolder>('folders', {
+      ...folder,
+      id: newId,
+      ownerId,
+    });
+    importedFolders++;
+  }
+
+  const projectIdMap = new Map<string, string>();
+  let importedProjects = 0;
+  for (const project of payload.projects) {
+    if (!project || !Array.isArray(project.artboards)) continue;
+    const newId = `prj-${crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2, 10)}`;
+    projectIdMap.set(project.id, newId);
+    await putInStore<DesignProject>('projects', {
+      ...project,
+      id: newId,
+      ownerId,
+      folderId: project.folderId ? folderIdMap.get(project.folderId) || null : null,
+      updatedAt: Date.now(),
+    });
+    importedProjects++;
+  }
+
+  let importedKits = 0;
+  for (const kit of payload.brandKits || []) {
+    if (!kit || typeof kit.name !== 'string') continue;
+    await putInStore<BrandKit>('brandKits', {
+      ...kit,
+      id: `bk-${crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2, 10)}`,
+      ownerId,
+      updatedAt: Date.now(),
+    });
+    importedKits++;
+  }
+
+  let importedAssets = 0;
+  for (const asset of payload.assets || []) {
+    if (!asset || typeof asset.dataUrl !== 'string') continue;
+    await putInStore<AssetItem>('assets', {
+      ...asset,
+      id: `ast-${crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2, 10)}`,
+      ownerId,
+    });
+    importedAssets++;
+  }
+
+  for (const snap of payload.snapshots || []) {
+    const mappedProjectId = projectIdMap.get(snap.projectId);
+    if (!mappedProjectId) continue;
+    await putInStore<ProjectSnapshot>('snapshots', {
+      ...snap,
+      id: `snp-${crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2, 10)}`,
+      projectId: mappedProjectId,
+      ownerId,
+    });
+  }
+
+  return { importedProjects, importedFolders, importedKits, importedAssets };
+}
+
+export async function clearUserWorkspaceData(ownerId: string): Promise<void> {
+  const stores: Array<Exclude<StoreName, 'users'>> = [
+    'projects',
+    'folders',
+    'assets',
+    'brandKits',
+    'snapshots',
+  ];
+  for (const store of stores) {
+    const items = await getByOwner<{ id: string; ownerId: string }>(store, ownerId);
+    for (const item of items) {
+      await deleteFromStore(store, item.id);
+    }
+  }
+}
+
+export function formatBytes(bytes: number): string {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+}
