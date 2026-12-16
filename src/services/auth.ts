@@ -103,3 +103,108 @@ function saveSession(user: UserAccount, ttlMs = SESSION_DURATION_MS): AuthSessio
   localStorage.setItem(SESSION_KEY, JSON.stringify(session));
   return session;
 }
+
+export function logoutUser(): void {
+  localStorage.removeItem(SESSION_KEY);
+}
+
+export function extendSession(ttlMs = SESSION_DURATION_MS): AuthSession | null {
+  const current = getStoredSession();
+  if (!current) return null;
+  const updated: AuthSession = {
+    ...current,
+    expiresAt: Date.now() + ttlMs,
+  };
+  localStorage.setItem(SESSION_KEY, JSON.stringify(updated));
+  return updated;
+}
+
+export function expireSessionNowForTesting(): void {
+  const current = getStoredSession();
+  if (!current) return;
+  const expired: AuthSession = {
+    ...current,
+    expiresAt: Date.now() - 1000,
+  };
+  localStorage.setItem(SESSION_KEY, JSON.stringify(expired));
+}
+
+export async function seedStarterWorkspace(ownerId: string): Promise<void> {
+  const existingProjects = await getByOwner<DesignProject>('projects', ownerId);
+  if (existingProjects.length > 0) return;
+
+  const folderEditorial: ProjectFolder = {
+    id: generateId('fld'),
+    ownerId,
+    name: 'Editorial & Print',
+    color: '#E85D4A',
+    createdAt: Date.now() - 86400000 * 5,
+  };
+
+  const folderBrand: ProjectFolder = {
+    id: generateId('fld'),
+    ownerId,
+    name: 'Client Campaigns',
+    color: '#1E1C1A',
+    createdAt: Date.now() - 86400000 * 3,
+  };
+
+  await putInStore('folders', folderEditorial);
+  await putInStore('folders', folderBrand);
+
+  const starterBrandKit: BrandKit = {
+    id: generateId('bk'),
+    ownerId,
+    name: 'Atelier Coral & Cream',
+    colors: [
+      { id: 'c1', name: 'Studio Coral', hex: '#E85D4A' },
+      { id: 'c2', name: 'Warm Cream', hex: '#FAF6F0' },
+      { id: 'c3', name: 'Sandstone', hex: '#F3EDE2' },
+      { id: 'c4', name: 'Charcoal Ink', hex: '#1E1C1A' },
+      { id: 'c5', name: 'Muted Slate', hex: '#57524C' },
+    ],
+    headingFont: 'Bricolage Grotesque',
+    bodyFont: 'Plus Jakarta Sans',
+    notes: 'Primary studio identity: pair warm cream negative space with bold charcoal headings and coral focal accents.',
+    updatedAt: Date.now() - 86400000 * 2,
+  };
+  await putInStore('brandKits', starterBrandKit);
+
+  const tplPoster = TEMPLATE_LIBRARY[0];
+  const tplBotanical = TEMPLATE_LIBRARY[1];
+  const tplPitch = TEMPLATE_LIBRARY[2];
+
+  const clonedArtboards = (artboards: typeof tplPoster.artboards) =>
+    JSON.parse(JSON.stringify(artboards));
+
+  const project1: DesignProject = {
+    id: generateId('prj'),
+    ownerId,
+    title: 'Autumn Design Forum Poster',
+    folderId: folderEditorial.id,
+    isFavorite: true,
+    createdAt: Date.now() - 86400000 * 4,
+    updatedAt: Date.now() - 3600000 * 2,
+    thumbnailDataUrl: tplPoster.previewImageUrl || '',
+    activeArtboardId: tplPoster.artboards[0].id,
+    artboards: clonedArtboards(tplPoster.artboards),
+  };
+
+  const project2: DesignProject = {
+    id: generateId('prj'),
+    ownerId,
+    title: 'Solis Botanical Launch',
+    folderId: folderBrand.id,
+    isFavorite: true,
+    createdAt: Date.now() - 86400000 * 2,
+    updatedAt: Date.now() - 3600000 * 6,
+    thumbnailDataUrl: tplBotanical.previewImageUrl || '',
+    activeArtboardId: tplBotanical.artboards[0].id,
+    artboards: clonedArtboards(tplBotanical.artboards),
+  };
+
+  const project3: DesignProject = {
+    id: generateId('prj'),
+    ownerId,
+    title: 'Q4 Design System Deck',
+    folderId: folderBrand.id,
