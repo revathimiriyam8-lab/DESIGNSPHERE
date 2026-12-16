@@ -230,3 +230,119 @@ export function groupSelectedObjects(canvas: Canvas): boolean {
   const active = canvas.getActiveObject();
   if (!active || !(active instanceof ActiveSelection)) return false;
 
+  const children = active.getObjects();
+  if (children.length < 2) return false;
+
+  canvas.discardActiveObject();
+  for (const child of children) {
+    canvas.remove(child);
+  }
+  const group = new Group(children);
+  ensureObjectId(group, 'Group');
+  styleObjectControls(group);
+  canvas.add(group);
+  canvas.setActiveObject(group);
+  canvas.requestRenderAll();
+  return true;
+}
+
+export function ungroupSelectedObject(canvas: Canvas): boolean {
+  const active = canvas.getActiveObject();
+  if (!active || !(active instanceof Group)) return false;
+
+  const children = active.removeAll();
+  canvas.remove(active);
+  for (const child of children) {
+    styleObjectControls(child);
+    canvas.add(child);
+  }
+  const sel = new ActiveSelection(children, { canvas });
+  canvas.setActiveObject(sel);
+  canvas.requestRenderAll();
+  return true;
+}
+
+export function createCropOverlayForImage(img: FabricImage): Rect {
+  const bound = img.getBoundingRect();
+  const cropRect = new Rect({
+    left: bound.left + bound.width * 0.08,
+    top: bound.top + bound.height * 0.08,
+    width: Math.max(40, bound.width * 0.84),
+    height: Math.max(40, bound.height * 0.84),
+    fill: 'rgba(232, 93, 74, 0.14)',
+    stroke: '#E85D4A',
+    strokeWidth: 2,
+    strokeDashArray: [6, 4],
+    hasRotatingPoint: false,
+    lockRotation: true,
+    transparentCorners: false,
+    cornerColor: '#E85D4A',
+    cornerStrokeColor: '#FFFFFF',
+    borderColor: '#E85D4A',
+  });
+  (cropRect as FabricObject & { data?: string }).data = '__crop_frame__';
+  return cropRect;
+}
+
+export function applyCropToImage(img: FabricImage, cropRect: Rect): void {
+  const imgBound = img.getBoundingRect();
+  const cropBound = cropRect.getBoundingRect();
+
+  const scaleX = img.scaleX || 1;
+  const scaleY = img.scaleY || 1;
+
+  const relLeft = Math.max(0, cropBound.left - imgBound.left);
+  const relTop = Math.max(0, cropBound.top - imgBound.top);
+  const relWidth = Math.min(imgBound.width - relLeft, cropBound.width);
+  const relHeight = Math.min(imgBound.height - relTop, cropBound.height);
+
+  if (relWidth < 10 || relHeight < 10) return;
+
+  const el = img.getElement();
+  const natW = el instanceof HTMLImageElement && el.naturalWidth ? el.naturalWidth : img.width;
+  const natH = el instanceof HTMLImageElement && el.naturalHeight ? el.naturalHeight : img.height;
+
+  const nextCropX = Math.max(0, Math.min(natW - 10, (img.cropX || 0) + relLeft / scaleX));
+  const nextCropY = Math.max(0, Math.min(natH - 10, (img.cropY || 0) + relTop / scaleY));
+  const nextW = Math.max(10, Math.min(natW - nextCropX, relWidth / scaleX));
+  const nextH = Math.max(10, Math.min(natH - nextCropY, relHeight / scaleY));
+
+  img.set({
+    cropX: nextCropX,
+    cropY: nextCropY,
+    width: nextW,
+    height: nextH,
+    left: imgBound.left + relLeft + (img.originX === 'center' ? relWidth / 2 : 0),
+    top: imgBound.top + relTop + (img.originY === 'center' ? relHeight / 2 : 0),
+  });
+  img.setCoords();
+}
+
+export function toggleObjectShadow(obj: FabricObject, enabled: boolean, blur = 18): void {
+  if (!enabled) {
+    obj.set('shadow', null);
+  } else {
+    obj.set(
+      'shadow',
+      new Shadow({
+        color: 'rgba(21, 19, 17, 0.25)',
+        blur,
+        offsetX: 0,
+        offsetY: 8,
+      })
+    );
+  }
+}
+
+export function serializeCanvasSafely(canvas: Canvas): Record<string, unknown> {
+  const serialized = canvas.toObject([...CUSTOM_SERIALIZE_PROPS, 'data']) as {
+    objects?: Array<Record<string, unknown>>;
+    [key: string]: unknown;
+  };
+  if (Array.isArray(serialized.objects)) {
+    serialized.objects = serialized.objects.filter(
+      (obj) => obj.data !== '__crop_frame__'
+    );
+  }
+  return serialized;
+}
