@@ -103,3 +103,109 @@ export function EditorToolbar({
         )}
       </div>
 
+      {/* Center: Mode, History, Zoom & Guides */}
+      <div className="flex items-center gap-1.5 overflow-x-auto">
+        <div className="flex items-center bg-[#2D2A27] rounded-lg p-0.5">
+          <button
+            type="button"
+            onClick={() => onChangeToolMode('select')}
+            title="Select Tool (V)"
+            aria-label="Select tool"
+            className={`p-1.5 rounded-md transition-colors ${
+              toolMode === 'select' ? 'bg-[#E85D4A] text-white' : 'text-[#D5CCC0] hover:text-white'
+            }`}
+          >
+            <MousePointer2 className="w-3.5 h-3.5" />
+          </button>
+          <button
+            type="button"
+            onClick={() => onChangeToolMode('pan')}
+            title="Pan Canvas (H or Space+Drag)"
+            aria-label="Pan canvas tool"
+            className={`p-1.5 rounded-md transition-colors ${
+              toolMode === 'pan' ? 'bg-[#E85D4A] text-white' : 'text-[#D5CCC0] hover:text-white'
+            }`}
+          >
+            <Hand className="w-3.5 h-3.5" />
+          </button>
+        </div>
+
+        <div className="flex items-center bg-[#2D2A27] rounded-lg p-0.5">
+          <button
+            type="button"
+            disabled={!canUndo}
+            onClick={onUndo}
+            title="Undo (Ctrl+Z)"
+            aria-label="Undo"
+            className="p-1.5 rounded-md text-[#D5CCC0] hover:text-white disabled:opacity-35 transition-colors"
+          >
+            <Undo2 className="w-3.5 h-3.5" />
+          </button>
+          <button
+            type="button"
+            disabled={!canRedo}
+            onClick={onRedo}
+            title="Redo (Ctrl+Shift+Z)"
+            aria-label="Redo"
+            className="p-1.5 rounded-md text-[#D5CCC0] hover:text-white disabled:opacity-35 transition-colors"
+          >
+            <Redo2 className="w-3.5 h-3.5" />
+          </button>
+        </div>
+
+        <div className="hidden md:flex items-center bg-[#2D2A27] rounded-lg p-0.5">
+          <button
+            type="button"
+            onClick={onToggleSnap}
+            title="Toggle Smart Snapping"
+            aria-label="Toggle smart snapping"
+            className={`p-1.5 rounded-md transition-colors ${
+              snapEnabled ? 'bg-[#3F3B36] text-[#E85D4A]' : 'text-[#9A938A] hover:text-white'
+            }`}
+          >
+            <Magnet className="w-3.5 h-3.5" />
+          </button>
+          <button
+            type="button"
+            onClick={onToggleGrid}
+            title="Toggle Canvas Grid"
+            aria-label="Toggle canvas grid"
+            className={`p-1.5 rounded-md transition-colors ${
+              showGrid ? 'bg-[#3F3B36] text-[#E85D4A]' : 'text-[#9A938A] hover:text-white'
+            }`}
+          >
+            <Grid3X3 className="w-3.5 h-3.5" />
+          </button>
+        </div>
+
+        <div className="hidden sm:flex items-center bg-[#2D2A27] rounded-lg p-0.5 text-xs font-mono">
+          <button
+            type="button"
+            onClick={onZoomOut}
+            title="Zoom Out (Ctrl+-)"
+            aria-label="Zoom out"
+            className="p-1.5 rounded-md text-[#D5CCC0] hover:text-white"
+          >
+            <ZoomOut className="w-3.5 h-3.5" />
+          </button>
+          <span className="px-2 tabular-nums text-[#FAF6F0] min-w-[48px] text-center">
+            {Math.round(zoom * 100)}%
+          </span>
+          <button
+            type="button"
+            onClick={onZoomIn}
+            title="Zoom In (Ctrl+=)"
+            aria-label="Zoom in"
+            className="p-1.5 rounded-md text-[#D5CCC0] hover:text-white"
+          >
+            <ZoomIn className="w-3.5 h-3.5" />
+          </button>
+          <button
+            type="button"
+            onClick={onFitScreen}
+            title="Fit Artboard (Ctrl+0)"
+            aria-label="Fit artboard to screen"
+            className="p-1.5 rounded-md text-[#D5CCC0] hover:text-white"
+          >
+            <Maximize2 className="w-3.5 h-3.5" />
+          </button>
