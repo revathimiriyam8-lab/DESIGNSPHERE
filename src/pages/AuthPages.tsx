@@ -439,3 +439,114 @@ export function AuthPages({
                   Verify your browser-stored account email to set a new local password.
                 </p>
 
+                {error && (
+                  <div role="alert" className="mt-4 p-3 rounded-lg bg-[#FCE9E6] border border-[#E85D4A]/30 text-xs text-[#B33828] font-medium">
+                    {error}
+                  </div>
+                )}
+
+                {resetStep === 'email' && (
+                  <form onSubmit={handleVerifyResetEmail} className="mt-5 space-y-4">
+                    <div>
+                      <label htmlFor="reset-email" className="block text-xs font-semibold text-[#3F3B36] mb-1.5">
+                        Registered Email
+                      </label>
+                      <input
+                        id="reset-email"
+                        type="email"
+                        required
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        placeholder={DEMO_CREDENTIALS.email}
+                        className="w-full px-3.5 py-2.5 text-sm bg-[#FAF6F0] border border-[#D5CCC0] rounded-lg text-[#1E1C1A]"
+                      />
+                    </div>
+                    <button
+                      type="submit"
+                      disabled={loading}
+                      className="w-full py-2.5 px-4 text-sm font-semibold text-white bg-[#E85D4A] hover:bg-[#D14836] rounded-lg transition-colors"
+                    >
+                      Verify Local Account
+                    </button>
+                  </form>
+                )}
+
+                {resetStep === 'new-password' && (
+                  <form onSubmit={handleCompleteReset} className="mt-5 space-y-4">
+                    <div className="p-3 rounded-lg bg-[#FAF6F0] border border-[#E6DFD3] text-xs text-[#3F3B36]">
+                      Account verified for <span className="font-semibold">{resetAccountName || email}</span>. Choose a new password below.
+                    </div>
+                    <div>
+                      <label htmlFor="reset-new-pw" className="block text-xs font-semibold text-[#3F3B36] mb-1.5">
+                        New Password
+                      </label>
+                      <input
+                        id="reset-new-pw"
+                        type="password"
+                        required
+                        minLength={6}
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        className="w-full px-3.5 py-2.5 text-sm bg-[#FAF6F0] border border-[#D5CCC0] rounded-lg text-[#1E1C1A]"
+                      />
+                    </div>
+                    <div>
+                      <label htmlFor="reset-confirm-pw" className="block text-xs font-semibold text-[#3F3B36] mb-1.5">
+                        Confirm New Password
+                      </label>
+                      <input
+                        id="reset-confirm-pw"
+                        type="password"
+                        required
+                        minLength={6}
+                        value={confirmPassword}
+                        onChange={(e) => setConfirmPassword(e.target.value)}
+                        className="w-full px-3.5 py-2.5 text-sm bg-[#FAF6F0] border border-[#D5CCC0] rounded-lg text-[#1E1C1A]"
+                      />
+                    </div>
+                    <button
+                      type="submit"
+                      disabled={loading}
+                      className="w-full py-2.5 px-4 text-sm font-semibold text-white bg-[#E85D4A] hover:bg-[#D14836] rounded-lg transition-colors"
+                    >
+                      Update Local Password
+                    </button>
+                  </form>
+                )}
+
+                {resetStep === 'done' && (
+                  <div className="mt-5 space-y-4">
+                    <div className="p-4 rounded-xl bg-[#FAF6F0] border border-[#E6DFD3] text-sm text-[#1E1C1A]">
+                      Your password has been updated in IndexedDB.
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => onNavigate('#/login')}
+                      className="w-full py-2.5 px-4 text-sm font-semibold text-white bg-[#1E1C1A] hover:bg-[#2D2A27] rounded-lg transition-colors"
+                    >
+                      Return to Sign In
+                    </button>
+                  </div>
+                )}
+
+                <p className="mt-6 text-center text-sm text-[#57524C]">
+                  Remembered it?{' '}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setError(null);
+                      onNavigate('#/login');
+                    }}
+                    className="font-semibold text-[#E85D4A] hover:underline"
+                  >
+                    Back to Sign In
+                  </button>
+                </p>
+              </>
+            )}
+          </div>
+        </div>
+      </main>
+    </div>
+  );
+}
