@@ -385,3 +385,132 @@ export function EditorSidebar({
                           {asset.name}
                         </p>
                       </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {activeTab === 'templates' && (
+              <div className="space-y-3">
+                <p className="text-[11px] text-[#57524C]">
+                  Click a template to replace the current artboard layout.
+                </p>
+                {TEMPLATE_LIBRARY.map((tpl) => (
+                  <button
+                    key={tpl.id}
+                    type="button"
+                    onClick={() => onApplyTemplateToArtboard(tpl)}
+                    className="w-full text-left border border-[#E6DFD3] rounded-xl overflow-hidden bg-[#FAF6F0] hover:border-[#E85D4A] transition-colors"
+                  >
+                    {tpl.previewImageUrl && (
+                      <div className="h-24 overflow-hidden">
+                        <img
+                          src={tpl.previewImageUrl}
+                          alt={tpl.title}
+                          referrerPolicy="no-referrer"
+                          className="w-full h-full object-cover"
+                        />
+                      </div>
+                    )}
+                    <div className="p-2.5">
+                      <p className="text-xs font-semibold text-[#1E1C1A]">{tpl.title}</p>
+                      <p className="text-[11px] font-mono text-[#756F67] tabular-nums">
+                        {tpl.width} × {tpl.height}
+                      </p>
+                    </div>
+                  </button>
+                ))}
+              </div>
+            )}
+
+            {activeTab === 'brand' && (
+              <div className="space-y-4">
+                <p className="text-xs text-[#57524C]">
+                  Select an object on the canvas, then click any brand swatch to apply its fill color (or click with nothing selected to recolor the artboard).
+                </p>
+                {brandKits.length === 0 ? (
+                  <p className="text-xs text-[#756F67]">
+                    No Brand Kits found. Create one in the Dashboard Brand Kit Manager.
+                  </p>
+                ) : (
+                  brandKits.map((kit) => (
+                    <div key={kit.id} className="p-3 rounded-xl border border-[#E6DFD3] bg-[#FAF6F0] space-y-2.5">
+                      <p className="text-xs font-bold text-[#1E1C1A]">{kit.name}</p>
+                      <div className="grid grid-cols-5 gap-1.5">
+                        {kit.colors.map((c) => (
+                          <button
+                            key={c.id}
+                            type="button"
+                            title={`${c.name} (${c.hex})`}
+                            onClick={() => onApplyBrandColor(c.hex)}
+                            className="aspect-square rounded-lg border border-black/15 hover:scale-105 transition-transform"
+                            style={{ backgroundColor: c.hex }}
+                          />
+                        ))}
+                      </div>
+                      <div className="pt-1 flex gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => onAddText('heading', kit.headingFont)}
+                          className="flex-1 py-1.5 px-2 text-[11px] font-semibold bg-white border border-[#D5CCC0] rounded-lg hover:border-[#E85D4A] truncate"
+                        >
+                          + {kit.headingFont}
+                        </button>
+                      </div>
+                    </div>
+                  ))
+                )}
+              </div>
+            )}
+
+            {activeTab === 'layers' && (
+              <div className="space-y-3">
+                <div className="flex items-center justify-between gap-1">
+                  <button
+                    type="button"
+                    onClick={onGroupSelected}
+                    title="Group Selected (Ctrl+G)"
+                    className="flex-1 py-1.5 px-2 text-[11px] font-medium bg-[#FAF6F0] hover:bg-[#F3EDE2] border border-[#E6DFD3] rounded-lg flex items-center justify-center gap-1"
+                  >
+                    <GroupIcon className="w-3.5 h-3.5" />
+                    Group
+                  </button>
+                  <button
+                    type="button"
+                    onClick={onUngroupSelected}
+                    title="Ungroup (Ctrl+Shift+G)"
+                    className="flex-1 py-1.5 px-2 text-[11px] font-medium bg-[#FAF6F0] hover:bg-[#F3EDE2] border border-[#E6DFD3] rounded-lg flex items-center justify-center gap-1"
+                  >
+                    <Ungroup className="w-3.5 h-3.5" />
+                    Ungroup
+                  </button>
+                  <button
+                    type="button"
+                    onClick={onDuplicateSelected}
+                    title="Duplicate (Ctrl+D)"
+                    className="p-1.5 bg-[#FAF6F0] hover:bg-[#F3EDE2] border border-[#E6DFD3] rounded-lg"
+                  >
+                    <Copy className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+
+                {layers.length === 0 ? (
+                  <p className="text-xs text-[#756F67] py-6 text-center">
+                    No layers on this artboard yet. Add shapes, text, or images.
+                  </p>
+                ) : (
+                  <div className="space-y-1.5">
+                    {layers.map((layer) => (
+                      <div
+                        key={layer.id}
+                        className={`flex items-center gap-1.5 p-2 rounded-lg border text-xs transition-colors ${
+                          layer.isSelected
+                            ? 'bg-[#FDF4F2] border-[#E85D4A]'
+                            : 'bg-[#FAF6F0] border-[#E6DFD3] hover:bg-white'
+                        }`}
+                      >
+                        <button
+                          type="button"
+                          onClick={() => onSelectLayer(layer.index)}
+                          className="flex-1 min-w-0 text-left"
