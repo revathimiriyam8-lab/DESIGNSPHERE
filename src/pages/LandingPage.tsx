@@ -402,3 +402,138 @@ export function LandingPage({
                           <span className="w-3 h-3 rounded-full" style={{ background: p.accent }} />
                           <span className="w-3 h-3 rounded-full" style={{ background: p.ink }} />
                         </div>
+                        <span className="block text-[11px] font-medium text-[#1E1C1A] truncate">{p.name}</span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div>
+                  <div className="flex items-center justify-between text-xs font-semibold text-[#3F3B36] mb-1.5">
+                    <span>Focal Ring Position</span>
+                    <span className="font-mono tabular-nums text-[#57524C]">{demoShapeX}%</span>
+                  </div>
+                  <input
+                    type="range"
+                    min={15}
+                    max={85}
+                    value={demoShapeX}
+                    onChange={(e) => setDemoShapeX(Number(e.target.value))}
+                    className="w-full accent-[#E85D4A]"
+                  />
+                </div>
+
+                <label className="flex items-center justify-between cursor-pointer py-1">
+                  <span className="text-xs font-semibold text-[#3F3B36] flex items-center gap-2">
+                    <Grid3X3 className="w-3.5 h-3.5 text-[#57524C]" />
+                    Show Alignment Guides
+                  </span>
+                  <input
+                    type="checkbox"
+                    checked={demoShowGrid}
+                    onChange={(e) => setDemoShowGrid(e.target.checked)}
+                    className="w-4 h-4 accent-[#E85D4A]"
+                  />
+                </label>
+              </div>
+
+              <button
+                type="button"
+                onClick={session ? () => onNavigate('#/dashboard') : onQuickDemoLogin}
+                className="w-full py-2.5 px-4 text-sm font-semibold text-white bg-[#1E1C1A] hover:bg-[#2D2A27] rounded-lg transition-colors whitespace-nowrap"
+              >
+                {session ? 'Open Full Studio Editor' : 'Open Full Editor in Demo Mode'}
+              </button>
+            </div>
+
+            {/* Live Artboard Viewport */}
+            <div className="lg:col-span-8 canvas-dot-grid rounded-xl border border-[#E6DFD3] p-6 sm:p-10 flex flex-col items-center justify-center min-h-[380px]">
+              <div
+                className={`relative overflow-hidden rounded-xl shadow-lg border border-black/10 transition-all duration-200 ${
+                  demoArtboard === 'poster' ? 'w-full max-w-[340px] aspect-[3/4]' : 'w-full max-w-[560px] aspect-[16/9]'
+                }`}
+                style={{ backgroundColor: activePalette.bg, color: activePalette.ink }}
+              >
+                {demoShowGrid && (
+                  <div
+                    className="absolute inset-0 pointer-events-none opacity-25"
+                    style={{
+                      backgroundImage:
+                        'linear-gradient(to right, #E85D4A 1px, transparent 1px), linear-gradient(to bottom, #E85D4A 1px, transparent 1px)',
+                      backgroundSize: '48px 48px',
+                    }}
+                  />
+                )}
+
+                <div
+                  className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 rounded-full transition-transform duration-150"
+                  style={{
+                    left: `${demoShapeX}%`,
+                    width: demoArtboard === 'poster' ? '180px' : '200px',
+                    height: demoArtboard === 'poster' ? '180px' : '200px',
+                    backgroundColor: activePalette.accent,
+                    opacity: 0.9,
+                  }}
+                />
+
+                <div className="relative z-10 h-full p-6 sm:p-8 flex flex-col justify-between">
+                  <div className="flex items-center justify-between text-[11px] font-mono opacity-75">
+                    <span>DESIGNSPHERE STUDIO</span>
+                    <span className="tabular-nums">
+                      {demoArtboard === 'poster' ? '1200 × 1600' : '1600 × 900'}
+                    </span>
+                  </div>
+
+                  <div>
+                    <h3
+                      className="font-display font-bold leading-[1.04] tracking-tight"
+                      style={{
+                        fontSize: demoArtboard === 'poster' ? '2rem' : '2.25rem',
+                        textWrap: 'balance',
+                      }}
+                    >
+                      {demoHeadline || 'Untitled Layout'}
+                    </h3>
+                    <p className="mt-2.5 text-xs sm:text-sm opacity-85 max-w-sm leading-relaxed">
+                      {demoSubline}
+                    </p>
+                  </div>
+
+                  <div
+                    className="inline-flex items-center gap-2 self-start px-3.5 py-2 rounded-lg text-xs font-mono font-medium"
+                    style={{ backgroundColor: activePalette.card, color: activePalette.ink }}
+                  >
+                    <span>ARTBOARD 01</span>
+                    <span>·</span>
+                    <span>READY TO EXPORT</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Core Capabilities */}
+      <section id="capabilities" className="max-w-[1240px] mx-auto px-6 py-16 lg:py-24">
+        <div className="max-w-2xl mb-12">
+          <p className="text-xs font-mono uppercase tracking-[0.14em] text-[#E85D4A]">
+            Core Architecture
+          </p>
+          <h2 className="mt-2 font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#1E1C1A]">
+            Everything a studio team needs on one quiet canvas
+          </h2>
+        </div>
+
+        <div className="grid md:grid-cols-12 gap-6">
+          <div className="md:col-span-7 bg-white border border-[#E6DFD3] rounded-2xl p-7 flex flex-col justify-between">
+            <div>
+              <span className="text-xs font-mono text-[#E85D4A]">01. Multi-Artboard Engine</span>
+              <h3 className="mt-2 font-display text-2xl font-bold text-[#1E1C1A]">
+                Resizable artboards, smart guides & layer grouping
+              </h3>
+              <p className="mt-3 text-sm text-[#57524C] leading-relaxed max-w-lg">
+                Manage social posts, print posters, and pitch slides inside a single project. Snap objects to canvas centers or sibling edges, group layers, lock elements, and adjust opacity, gradients, borders, and shadows in real time.
+              </p>
+            </div>
+            <div className="mt-6 pt-5 border-t border-[#E6DFD3] flex flex-wrap gap-6 text-xs text-[#3F3B36] font-mono">
