@@ -267,3 +267,138 @@ export function LandingPage({
               <span aria-hidden="true">·</span>
               <span>Offline IndexedDB persistence</span>
             </div>
+          </div>
+
+          <div className="lg:col-span-6 flex">
+            <div className="relative w-full rounded-2xl overflow-hidden border border-[#E6DFD3] bg-[#F3EDE2] min-h-[340px]">
+              <img
+                src="/src/assets/images/hero_design_workspace_1797395702336.jpg"
+                alt="DesignSphere creative studio desk with coral swatches and architectural layouts"
+                referrerPolicy="no-referrer"
+                className="w-full h-full object-cover"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#151311]/75 via-[#151311]/15 to-transparent" />
+              <div className="absolute bottom-5 left-5 right-5 flex flex-wrap items-end justify-between gap-4 text-[#FAF6F0]">
+                <div>
+                  <p className="text-xs font-mono text-[#FCE9E6]">Studio Edition · IndexedDB Local Storage</p>
+                  <p className="mt-1 font-display text-lg font-semibold">
+                    Zero cloud lock-in. Instant local vector & layout engine.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const el = document.getElementById('interactive-demo');
+                    el?.scrollIntoView({ behavior: 'smooth' });
+                  }}
+                  className="px-3.5 py-2 text-xs font-semibold bg-[#FAF6F0] text-[#1E1C1A] hover:bg-white rounded-lg transition-colors whitespace-nowrap shrink-0"
+                >
+                  Try Live Canvas Below
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Interactive Editor Demonstration */}
+      <section id="interactive-demo" className="border-y border-[#E6DFD3] bg-[#F3EDE2]/65 py-16 lg:py-20">
+        <div className="max-w-[1240px] mx-auto px-6">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+            <div>
+              <p className="text-xs font-mono uppercase tracking-[0.14em] text-[#E85D4A]">
+                Interactive Product Demonstration
+              </p>
+              <h2 className="mt-2 font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#1E1C1A]">
+                Test typography, color & artboards live
+              </h2>
+            </div>
+            <p className="text-sm text-[#57524C] max-w-md">
+              Edit the headline, slide the geometric focal ring, or switch artboards below. Create a free local workspace to unlock the full Fabric.js editor.
+            </p>
+          </div>
+
+          <div className="grid lg:grid-cols-12 gap-6 items-stretch bg-white border border-[#E6DFD3] rounded-2xl p-4 sm:p-6">
+            {/* Left Inspector Controls */}
+            <div className="lg:col-span-4 flex flex-col justify-between gap-5 border-b lg:border-b-0 lg:border-r border-[#E6DFD3] pb-6 lg:pb-0 lg:pr-6">
+              <div className="space-y-5">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-mono uppercase tracking-wider text-[#57524C] flex items-center gap-2">
+                    <SlidersHorizontal className="w-3.5 h-3.5 text-[#E85D4A]" />
+                    Inspector Controls
+                  </span>
+                  <div className="flex items-center gap-1 p-1 bg-[#FAF6F0] rounded-lg border border-[#E6DFD3]">
+                    <button
+                      type="button"
+                      onClick={() => setDemoArtboard('poster')}
+                      className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
+                        demoArtboard === 'poster'
+                          ? 'bg-[#1E1C1A] text-[#FAF6F0]'
+                          : 'text-[#57524C] hover:text-[#1E1C1A]'
+                      }`}
+                    >
+                      Poster
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setDemoArtboard('card')}
+                      className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
+                        demoArtboard === 'card'
+                          ? 'bg-[#1E1C1A] text-[#FAF6F0]'
+                          : 'text-[#57524C] hover:text-[#1E1C1A]'
+                      }`}
+                    >
+                      Slide 16:9
+                    </button>
+                  </div>
+                </div>
+
+                <div>
+                  <label htmlFor="demo-headline-input" className="block text-xs font-semibold text-[#3F3B36] mb-1.5">
+                    Headline Copy
+                  </label>
+                  <input
+                    id="demo-headline-input"
+                    type="text"
+                    value={demoHeadline}
+                    onChange={(e) => setDemoHeadline(e.target.value)}
+                    maxLength={48}
+                    className="w-full px-3 py-2 text-sm bg-[#FAF6F0] border border-[#D5CCC0] rounded-lg text-[#1E1C1A]"
+                  />
+                </div>
+
+                <div>
+                  <label htmlFor="demo-subline-input" className="block text-xs font-semibold text-[#3F3B36] mb-1.5">
+                    Subtitle Copy
+                  </label>
+                  <input
+                    id="demo-subline-input"
+                    type="text"
+                    value={demoSubline}
+                    onChange={(e) => setDemoSubline(e.target.value)}
+                    maxLength={80}
+                    className="w-full px-3 py-2 text-sm bg-[#FAF6F0] border border-[#D5CCC0] rounded-lg text-[#1E1C1A]"
+                  />
+                </div>
+
+                <div>
+                  <span className="block text-xs font-semibold text-[#3F3B36] mb-2">
+                    Brand Palette Preset
+                  </span>
+                  <div className="grid grid-cols-3 gap-2">
+                    {DEMO_PALETTES.map((p, idx) => (
+                      <button
+                        key={p.name}
+                        type="button"
+                        onClick={() => setDemoPaletteIdx(idx)}
+                        className={`p-2 rounded-lg border text-left transition-colors ${
+                          demoPaletteIdx === idx
+                            ? 'border-[#E85D4A] bg-[#FDF4F2]'
+                            : 'border-[#E6DFD3] bg-[#FAF6F0] hover:border-[#D5CCC0]'
+                        }`}
+                      >
+                        <div className="flex items-center gap-1 mb-1">
+                          <span className="w-3 h-3 rounded-full border border-black/10" style={{ background: p.bg }} />
+                          <span className="w-3 h-3 rounded-full" style={{ background: p.accent }} />
+                          <span className="w-3 h-3 rounded-full" style={{ background: p.ink }} />
+                        </div>
