@@ -688,3 +688,234 @@ export function EditorPage({
     const spec =
       variant === 'heading'
         ? { text: 'Headline Text', size: 68, weight: '700', family: fontFamily || 'Bricolage Grotesque' }
+        : variant === 'subheading'
+          ? { text: 'Subheading Copy', size: 38, weight: '600', family: fontFamily || 'Plus Jakarta Sans' }
+          : { text: 'Double-click to edit body copy in your layout.', size: 24, weight: '400', family: fontFamily || 'Plus Jakarta Sans' };
+
+    const tb = new Textbox(spec.text, {
+      left: cw / 2,
+      top: ch / 2,
+      originX: 'center',
+      originY: 'center',
+      width: Math.min(640, cw * 0.72),
+      fontFamily: spec.family,
+      fontSize: spec.size,
+      fontWeight: spec.weight,
+      fill: '#1E1C1A',
+    });
+    ensureObjectId(tb, variant === 'heading' ? 'Heading' : variant === 'subheading' ? 'Subheading' : 'Body Text');
+    styleObjectControls(tb);
+    canvas.add(tb);
+    canvas.setActiveObject(tb);
+    canvas.requestRenderAll();
+  };
+
+  const addShape = (
+    shape: 'rect' | 'rounded' | 'circle' | 'ellipse' | 'triangle' | 'star' | 'hexagon' | 'line' | 'arrow'
+  ) => {
+    const canvas = fabricRef.current;
+    if (!canvas) return;
+    const cx = canvas.getWidth() / 2;
+    const cy = canvas.getHeight() / 2;
+    let obj: FabricObject;
+
+    switch (shape) {
+      case 'rect':
+        obj = new Rect({ left: cx, top: cy, originX: 'center', originY: 'center', width: 220, height: 160, fill: '#E85D4A' });
+        break;
+      case 'rounded':
+        obj = new Rect({ left: cx, top: cy, originX: 'center', originY: 'center', width: 220, height: 160, rx: 24, ry: 24, fill: '#1E1C1A' });
+        break;
+      case 'circle':
+        obj = new Circle({ left: cx, top: cy, originX: 'center', originY: 'center', radius: 100, fill: '#E85D4A' });
+        break;
+      case 'ellipse':
+        obj = new Ellipse({ left: cx, top: cy, originX: 'center', originY: 'center', rx: 130, ry: 80, fill: '#1E1C1A' });
+        break;
+      case 'triangle':
+        obj = new Triangle({ left: cx, top: cy, originX: 'center', originY: 'center', width: 200, height: 180, fill: '#E85D4A' });
+        break;
+      case 'star':
+        obj = new Path('M 50 5 L 63 35 L 96 38 L 71 60 L 79 92 L 50 75 L 21 92 L 29 60 L 4 38 L 37 35 Z', {
+          left: cx,
+          top: cy,
+          originX: 'center',
+          originY: 'center',
+          fill: '#E85D4A',
+          scaleX: 2,
+          scaleY: 2,
+        });
+        break;
+      case 'hexagon':
+        obj = new Polygon(
+          [
+            { x: 50, y: 0 },
+            { x: 93, y: 25 },
+            { x: 93, y: 75 },
+            { x: 50, y: 100 },
+            { x: 7, y: 75 },
+            { x: 7, y: 25 },
+          ],
+          { left: cx, top: cy, originX: 'center', originY: 'center', fill: '#1E1C1A', scaleX: 2, scaleY: 2 }
+        );
+        break;
+      case 'line':
+        obj = new Line([cx - 140, cy, cx + 140, cy], { stroke: '#1E1C1A', strokeWidth: 5 });
+        break;
+      case 'arrow':
+        obj = new Path('M 8 46 L 72 46 L 54 28 L 62 20 L 94 52 L 62 84 L 54 76 L 72 58 L 8 58 Z', {
+          left: cx,
+          top: cy,
+          originX: 'center',
+          originY: 'center',
+          fill: '#1E1C1A',
+          scaleX: 2.2,
+          scaleY: 2.2,
+        });
+        break;
+    }
+
+    ensureObjectId(obj, shape.charAt(0).toUpperCase() + shape.slice(1));
+    styleObjectControls(obj);
+    canvas.add(obj);
+    canvas.setActiveObject(obj);
+    canvas.requestRenderAll();
+  };
+
+  const addVectorIcon = (name: string, pathData: string) => {
+    const canvas = fabricRef.current;
+    if (!canvas) return;
+    const p = new Path(pathData, {
+      left: canvas.getWidth() / 2,
+      top: canvas.getHeight() / 2,
+      originX: 'center',
+      originY: 'center',
+      fill: '#1E1C1A',
+      scaleX: 1.8,
+      scaleY: 1.8,
+    });
+    ensureObjectId(p, `${name} Icon`);
+    styleObjectControls(p);
+    canvas.add(p);
+    canvas.setActiveObject(p);
+    canvas.requestRenderAll();
+  };
+
+  const insertImageFromUrl = async (url: string, name: string) => {
+    const canvas = fabricRef.current;
+    if (!canvas) return;
+    try {
+      const img = await FabricImage.fromURL(url, { crossOrigin: 'anonymous' });
+      const targetMax = Math.min(canvas.getWidth(), canvas.getHeight()) * 0.55;
+      const scale = targetMax / Math.max(img.width || 1, img.height || 1);
+      img.set({
+        left: canvas.getWidth() / 2,
+        top: canvas.getHeight() / 2,
+        originX: 'center',
+        originY: 'center',
+        scaleX: scale,
+        scaleY: scale,
+      });
+      ensureObjectId(img, name);
+      styleObjectControls(img);
+      canvas.add(img);
+      canvas.setActiveObject(img);
+      canvas.requestRenderAll();
+    } catch {
+      showToast('Could not load image onto canvas.', 'error');
+    }
+  };
+
+  const handleUploadImageFile = async (file: File) => {
+    if (!file.type.startsWith('image/')) {
+      showToast('Please select an image file (PNG, JPG, SVG, WebP).', 'error');
+      return;
+    }
+    const dataUrl = await new Promise<string>((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result));
+      reader.onerror = () => reject(new Error('Read error'));
+      reader.readAsDataURL(file);
+    });
+    const asset: AssetItem = {
+      id: `ast-${Date.now().toString(36)}`,
+      ownerId: session.userId,
+      name: file.name.replace(/\.[^.]+$/, ''),
+      dataUrl,
+      width: 800,
+      height: 600,
+      sizeBytes: file.size,
+      createdAt: Date.now(),
+    };
+    await putInStore('assets', asset);
+    setUserAssets((prev) => [asset, ...prev]);
+    await insertImageFromUrl(dataUrl, asset.name);
+    showToast('Image added to canvas and Asset Library', 'success');
+  };
+
+  // Property updates
+  const updateSelectedObject = (prop: string, value: unknown) => {
+    const canvas = fabricRef.current;
+    const active = canvas?.getActiveObject();
+    if (!canvas || !active) return;
+
+    if (prop === 'scaledWidth') {
+      const targetW = Math.max(4, Number(value) || 4);
+      active.set('scaleX', targetW / (active.width || 1));
+    } else if (prop === 'scaledHeight') {
+      const targetH = Math.max(4, Number(value) || 4);
+      active.set('scaleY', targetH / (active.height || 1));
+    } else if (prop === 'cornerRadius' && active instanceof Rect) {
+      const r = Math.max(0, Number(value) || 0);
+      active.set({ rx: r, ry: r });
+    } else {
+      active.set(prop as keyof FabricObject, value as never);
+    }
+    active.setCoords();
+    canvas.requestRenderAll();
+    syncLayersAndSelection();
+    pushHistory();
+  };
+
+  const updateArtboard = (updates: Partial<Artboard>) => {
+    const canvas = fabricRef.current;
+    if (!project || !activeArtboard || !canvas) return;
+    const nextW = updates.width ?? activeArtboard.width;
+    const nextH = updates.height ?? activeArtboard.height;
+    if (updates.width || updates.height) {
+      canvas.setDimensions({ width: nextW, height: nextH });
+      applyArtboardBackground(canvas, activeArtboard.background);
+      fitArtboardToViewport(nextW, nextH);
+    }
+    const updated: DesignProject = {
+      ...project,
+      artboards: project.artboards.map((ab) =>
+        ab.id === activeArtboard.id ? { ...ab, ...updates } : ab
+      ),
+    };
+    setProject(updated);
+    projectRef.current = updated;
+    scheduleSave();
+  };
+
+  const updateArtboardBg = (bg: ArtboardBackground) => {
+    const canvas = fabricRef.current;
+    if (!project || !activeArtboard || !canvas) return;
+    applyArtboardBackground(canvas, bg);
+    updateArtboard({ background: bg });
+  };
+
+  // Crop Mode
+  const startCropMode = () => {
+    const canvas = fabricRef.current;
+    const active = canvas?.getActiveObject();
+    if (!canvas || !(active instanceof FabricImage)) return;
+
+    cropTargetRef.current = active;
+    active.set({ selectable: false, evented: false });
+    const cropRect = createCropOverlayForImage(active);
+    cropRectRef.current = cropRect;
+    canvas.add(cropRect);
+    canvas.setActiveObject(cropRect);
+    canvas.requestRenderAll();
+    setCropMode(true);
