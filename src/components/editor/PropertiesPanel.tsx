@@ -656,3 +656,135 @@ export function PropertiesPanel({
                 </button>
                 <button
                   type="button"
+                  onClick={onResetCrop}
+                  title="Reset Crop"
+                  className="p-2 rounded-lg bg-[#FAF6F0] border border-[#D5CCC0] text-[#3F3B36] hover:bg-[#F3EDE2]"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" />
+                </button>
+              </div>
+
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  onClick={() =>
+                    onUpdateImageFilter({
+                      grayscale: !selected.grayscale,
+                      sepia: selected.sepia,
+                      brightness: selected.brightness,
+                    })
+                  }
+                  className={`flex-1 py-1.5 text-xs font-medium rounded-lg border ${
+                    selected.grayscale
+                      ? 'bg-[#1E1C1A] text-white border-[#1E1C1A]'
+                      : 'bg-[#FAF6F0] border-[#D5CCC0]'
+                  }`}
+                >
+                  Grayscale
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    onUpdateImageFilter({
+                      grayscale: selected.grayscale,
+                      sepia: !selected.sepia,
+                      brightness: selected.brightness,
+                    })
+                  }
+                  className={`flex-1 py-1.5 text-xs font-medium rounded-lg border ${
+                    selected.sepia
+                      ? 'bg-[#1E1C1A] text-white border-[#1E1C1A]'
+                      : 'bg-[#FAF6F0] border-[#D5CCC0]'
+                  }`}
+                >
+                  Sepia
+                </button>
+              </div>
+
+              <div>
+                <div className="flex justify-between text-[11px] text-[#57524C] mb-1">
+                  <span>Brightness</span>
+                  <span className="font-mono tabular-nums">{Math.round(selected.brightness * 100)}%</span>
+                </div>
+                <input
+                  type="range"
+                  min={-0.5}
+                  max={0.5}
+                  step={0.05}
+                  value={selected.brightness}
+                  onChange={(e) =>
+                    onUpdateImageFilter({
+                      grayscale: selected.grayscale,
+                      sepia: selected.sepia,
+                      brightness: Number(e.target.value),
+                    })
+                  }
+                  className="w-full accent-[#E85D4A]"
+                />
+              </div>
+            </div>
+          )}
+
+          {/* Appearance: Fill, Gradient, Border, Opacity, Shadow */}
+          {!selected.isImage && (
+            <div className="pt-4 border-t border-[#E6DFD3] space-y-3">
+              <span className="block text-[11px] font-semibold text-[#57524C]">Fill &amp; Gradient</span>
+              <div className="grid grid-cols-3 gap-1 p-1 bg-[#FAF6F0] border border-[#E6DFD3] rounded-lg">
+                {(
+                  [
+                    ['solid', 'Solid'],
+                    ['linear', 'Linear'],
+                    ['radial', 'Radial'],
+                  ] as const
+                ).map(([type, label]) => (
+                  <button
+                    key={type}
+                    type="button"
+                    onClick={() => {
+                      if (type === 'solid') {
+                        onUpdateObject('fill', selected.fillColor || '#E85D4A');
+                      } else {
+                        onUpdateFillGradient(type, gradStart, gradEnd, gradAngle);
+                      }
+                    }}
+                    className={`py-1 text-[11px] font-medium rounded ${
+                      selected.fillType === type
+                        ? 'bg-[#1E1C1A] text-white'
+                        : 'text-[#57524C] hover:text-[#1E1C1A]'
+                    }`}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+
+              {selected.fillType === 'solid' ? (
+                <div className="flex items-center gap-2">
+                  <input
+                    type="color"
+                    value={selected.fillColor}
+                    onChange={(e) => onUpdateObject('fill', e.target.value)}
+                    className="w-9 h-8 rounded border border-[#D5CCC0] cursor-pointer"
+                  />
+                  <input
+                    type="text"
+                    value={selected.fillColor}
+                    onChange={(e) => onUpdateObject('fill', e.target.value)}
+                    className="flex-1 px-2.5 py-1 text-xs font-mono bg-[#FAF6F0] border border-[#D5CCC0] rounded uppercase"
+                  />
+                </div>
+              ) : (
+                <div className="space-y-2">
+                  <div className="grid grid-cols-2 gap-2">
+                    <input
+                      type="color"
+                      value={gradStart}
+                      onChange={(e) => {
+                        setGradStart(e.target.value);
+                        onUpdateFillGradient(
+                          selected.fillType === 'radial' ? 'radial' : 'linear',
+                          e.target.value,
+                          gradEnd,
+                          gradAngle
+                        );
+                      }}
