@@ -998,3 +998,170 @@ export function DashboardPage({
                   {CANVAS_SIZE_PRESETS.map((preset) => (
                     <button
                       key={preset.id}
+                      type="button"
+                      onClick={() => {
+                        setNewWidth(preset.width);
+                        setNewHeight(preset.height);
+                      }}
+                      className={`p-2 rounded-lg border text-left transition-colors ${
+                        newWidth === preset.width && newHeight === preset.height
+                          ? 'border-[#E85D4A] bg-[#FDF4F2]'
+                          : 'border-[#E6DFD3] bg-[#FAF6F0] hover:border-[#D5CCC0]'
+                      }`}
+                    >
+                      <span className="block text-xs font-semibold text-[#1E1C1A] truncate">
+                        {preset.label}
+                      </span>
+                      <span className="block text-[11px] font-mono text-[#57524C] tabular-nums">
+                        {preset.width} × {preset.height}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="grid grid-cols-3 gap-3">
+                <div>
+                  <label htmlFor="nd-w" className="block text-xs font-semibold text-[#3F3B36] mb-1">
+                    Width (px)
+                  </label>
+                  <input
+                    id="nd-w"
+                    type="number"
+                    min={100}
+                    max={4096}
+                    value={newWidth}
+                    onChange={(e) => setNewWidth(Number(e.target.value))}
+                    className="w-full px-3 py-2 text-sm font-mono bg-[#FAF6F0] border border-[#D5CCC0] rounded-lg"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="nd-h" className="block text-xs font-semibold text-[#3F3B36] mb-1">
+                    Height (px)
+                  </label>
+                  <input
+                    id="nd-h"
+                    type="number"
+                    min={100}
+                    max={4096}
+                    value={newHeight}
+                    onChange={(e) => setNewHeight(Number(e.target.value))}
+                    className="w-full px-3 py-2 text-sm font-mono bg-[#FAF6F0] border border-[#D5CCC0] rounded-lg"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="nd-bg" className="block text-xs font-semibold text-[#3F3B36] mb-1">
+                    Canvas Color
+                  </label>
+                  <input
+                    id="nd-bg"
+                    type="color"
+                    value={newBgColor}
+                    onChange={(e) => setNewBgColor(e.target.value)}
+                    className="w-full h-[38px] rounded-lg border border-[#D5CCC0] bg-white cursor-pointer"
+                  />
+                </div>
+              </div>
+
+              {folders.length > 0 && (
+                <div>
+                  <label htmlFor="nd-fld" className="block text-xs font-semibold text-[#3F3B36] mb-1">
+                    Folder (Optional)
+                  </label>
+                  <select
+                    id="nd-fld"
+                    value={newFolderId}
+                    onChange={(e) => setNewFolderId(e.target.value)}
+                    className="w-full px-3 py-2 text-sm bg-[#FAF6F0] border border-[#D5CCC0] rounded-lg"
+                  >
+                    <option value="">Root Workspace</option>
+                    {folders.map((f) => (
+                      <option key={f.id} value={f.id}>
+                        {f.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
+
+              <div className="pt-2 flex justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setNewDesignOpen(false)}
+                  className="px-4 py-2 text-xs font-semibold text-[#3F3B36] bg-[#FAF6F0] border border-[#D5CCC0] rounded-lg"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="px-5 py-2 text-xs font-semibold text-white bg-[#E85D4A] hover:bg-[#D14836] rounded-lg"
+                >
+                  Open in Editor
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* New Folder Modal */}
+      {newFolderOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#151311]/55 p-4"
+          role="dialog"
+          aria-modal="true"
+        >
+          <div className="bg-white border border-[#E6DFD3] rounded-2xl max-w-sm w-full p-6 shadow-xl">
+            <h2 className="font-display text-lg font-bold text-[#1E1C1A]">New Project Folder</h2>
+            <form onSubmit={handleCreateFolder} className="mt-4 space-y-4">
+              <input
+                type="text"
+                required
+                autoFocus
+                value={folderNameInput}
+                onChange={(e) => setFolderNameInput(e.target.value)}
+                placeholder="e.g., Q4 Brand Assets"
+                className="w-full px-3 py-2 text-sm bg-[#FAF6F0] border border-[#D5CCC0] rounded-lg"
+              />
+              <div className="flex justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setNewFolderOpen(false)}
+                  className="px-3.5 py-2 text-xs font-semibold text-[#3F3B36] bg-[#FAF6F0] border border-[#D5CCC0] rounded-lg"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="px-4 py-2 text-xs font-semibold text-white bg-[#E85D4A] hover:bg-[#D14836] rounded-lg"
+                >
+                  Create Folder
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      <ConfirmModal
+        open={!!deleteTarget}
+        title="Delete design?"
+        description={`"${deleteTarget?.title}" will be permanently deleted from your local workspace.`}
+        confirmLabel="Delete Design"
+        danger
+        onConfirm={confirmDeleteProject}
+        onCancel={() => setDeleteTarget(null)}
+      />
+
+      <ConfirmModal
+        open={!!deleteFolderTarget}
+        title="Remove folder?"
+        description={`Folder "${deleteFolderTarget?.name}" will be removed. Designs inside it will remain in All Designs.`}
+        confirmLabel="Remove Folder"
+        danger
+        onConfirm={confirmDeleteFolder}
+        onCancel={() => setDeleteFolderTarget(null)}
+      />
+    </div>
+  );
+}
