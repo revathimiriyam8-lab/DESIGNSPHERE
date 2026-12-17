@@ -329,3 +329,113 @@ export function AuthPages({
                         value={roleTitle}
                         onChange={(e) => setRoleTitle(e.target.value)}
                         placeholder="Brand Designer"
+                        className="w-full px-3.5 py-2 text-sm bg-[#FAF6F0] border border-[#D5CCC0] rounded-lg text-[#1E1C1A]"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label htmlFor="reg-email" className="block text-xs font-semibold text-[#3F3B36] mb-1.5">
+                      Email Address
+                    </label>
+                    <input
+                      id="reg-email"
+                      type="email"
+                      required
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="alex@studio.com"
+                      className="w-full px-3.5 py-2 text-sm bg-[#FAF6F0] border border-[#D5CCC0] rounded-lg text-[#1E1C1A]"
+                    />
+                  </div>
+
+                  <div>
+                    <label htmlFor="reg-password" className="block text-xs font-semibold text-[#3F3B36] mb-1.5">
+                      Password (min. 6 characters)
+                    </label>
+                    <div className="relative">
+                      <input
+                        id="reg-password"
+                        type={showPassword ? 'text' : 'password'}
+                        required
+                        minLength={6}
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        placeholder="Create a password"
+                        className="w-full px-3.5 py-2 pr-10 text-sm bg-[#FAF6F0] border border-[#D5CCC0] rounded-lg text-[#1E1C1A]"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowPassword((v) => !v)}
+                        aria-label={showPassword ? 'Hide password' : 'Show password'}
+                        className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#756F67] hover:text-[#1E1C1A] p-1"
+                      >
+                        {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                      </button>
+                    </div>
+                  </div>
+
+                  <div>
+                    <label htmlFor="reg-confirm" className="block text-xs font-semibold text-[#3F3B36] mb-1.5">
+                      Confirm Password
+                    </label>
+                    <input
+                      id="reg-confirm"
+                      type={showPassword ? 'text' : 'password'}
+                      required
+                      minLength={6}
+                      value={confirmPassword}
+                      onChange={(e) => setConfirmPassword(e.target.value)}
+                      placeholder="Repeat password"
+                      className="w-full px-3.5 py-2 text-sm bg-[#FAF6F0] border border-[#D5CCC0] rounded-lg text-[#1E1C1A]"
+                    />
+                  </div>
+
+                  <label className="flex items-start gap-2.5 text-xs text-[#57524C] cursor-pointer pt-1">
+                    <input
+                      type="checkbox"
+                      checked={seedSamples}
+                      onChange={(e) => setSeedSamples(e.target.checked)}
+                      className="mt-0.5 accent-[#E85D4A]"
+                    />
+                    <span>Include 3 starter templates &amp; sample Brand Kit in my new workspace</span>
+                  </label>
+
+                  <button
+                    type="submit"
+                    disabled={loading}
+                    className="w-full py-2.5 px-4 text-sm font-semibold text-white bg-[#E85D4A] hover:bg-[#D14836] disabled:opacity-60 rounded-lg transition-colors flex items-center justify-center gap-2"
+                  >
+                    {loading && <Loader2 className="w-4 h-4 animate-spin" />}
+                    Create Account &amp; Enter Studio
+                  </button>
+                </form>
+
+                <p className="mt-6 text-center text-sm text-[#57524C]">
+                  Already have a local account?{' '}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setError(null);
+                      onNavigate('#/login');
+                    }}
+                    className="font-semibold text-[#E85D4A] hover:underline"
+                  >
+                    Sign in
+                  </button>
+                </p>
+              </>
+            )}
+
+            {mode === 'forgot-password' && (
+              <>
+                <div className="w-10 h-10 rounded-xl bg-[#FCE9E6] text-[#E85D4A] flex items-center justify-center mb-4">
+                  <KeyRound className="w-5 h-5" />
+                </div>
+                <h1 className="font-display text-2xl font-bold text-[#1E1C1A]">
+                  Reset local account password
+                </h1>
+                <p className="mt-1.5 text-sm text-[#57524C]">
+                  Verify your browser-stored account email to set a new local password.
+                </p>
+
