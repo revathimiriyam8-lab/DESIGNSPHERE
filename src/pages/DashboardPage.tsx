@@ -498,3 +498,169 @@ export function DashboardPage({
 
       {/* Bottom Storage & Profile */}
       <div className="space-y-4 pt-4 border-t border-[#E6DFD3]">
+        {!sidebarCollapsed && (
+          <div className="px-2">
+            <div className="flex items-center justify-between text-[11px] text-[#57524C] mb-1.5">
+              <span>Local Storage</span>
+              <span className="font-mono tabular-nums">{formatBytes(storageStats.totalBytes)}</span>
+            </div>
+            <div className="w-full h-1.5 bg-[#E6DFD3] rounded-full overflow-hidden">
+              <div className="h-full bg-[#E85D4A]" style={{ width: `${storagePercent}%` }} />
+            </div>
+          </div>
+        )}
+
+        <div className="flex items-center justify-between gap-2 px-2">
+          <div className={`min-w-0 ${sidebarCollapsed ? 'hidden' : 'block'}`}>
+            <p className="text-xs font-semibold text-[#1E1C1A] truncate">{session.name}</p>
+            <p className="text-[11px] text-[#756F67] truncate">{session.roleTitle}</p>
+          </div>
+          <button
+            type="button"
+            onClick={onLogout}
+            title="Sign out"
+            aria-label="Sign out"
+            className="p-2 rounded-lg text-[#57524C] hover:text-[#B33828] hover:bg-[#FCE9E6] transition-colors shrink-0"
+          >
+            <LogOut className="w-4 h-4" />
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+
+  return (
+    <div className="min-h-screen bg-[#FAF6F0] text-[#1E1C1A] flex">
+      {/* Desktop Sidebar */}
+      <aside
+        className={`hidden lg:flex flex-col shrink-0 bg-[#F3EDE2] border-r border-[#E6DFD3] p-4 transition-all duration-200 ${
+          sidebarCollapsed ? 'w-[72px]' : 'w-[260px]'
+        }`}
+      >
+        {SidebarContent}
+      </aside>
+
+      {/* Mobile Sidebar Drawer */}
+      {mobileSidebarOpen && (
+        <div className="fixed inset-0 z-50 lg:hidden flex">
+          <div
+            className="fixed inset-0 bg-[#151311]/40"
+            onClick={() => setMobileSidebarOpen(false)}
+          />
+          <aside className="relative z-10 w-[264px] bg-[#F3EDE2] border-r border-[#E6DFD3] p-4 flex flex-col">
+            <div className="flex justify-end mb-2">
+              <button
+                type="button"
+                onClick={() => setMobileSidebarOpen(false)}
+                className="p-1.5 rounded-lg text-[#57524C]"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            {SidebarContent}
+          </aside>
+        </div>
+      )}
+
+      {/* Main Content */}
+      <div className="flex-1 flex flex-col min-w-0">
+        {/* Top Workspace Bar */}
+        <header className="h-16 bg-[#FAF6F0] border-b border-[#E6DFD3] px-4 sm:px-6 flex items-center justify-between gap-4 shrink-0">
+          <div className="flex items-center gap-3 min-w-0">
+            <button
+              type="button"
+              onClick={() => setMobileSidebarOpen(true)}
+              aria-label="Open workspace navigation"
+              className="lg:hidden p-2 rounded-lg text-[#1E1C1A] hover:bg-[#F3EDE2]"
+            >
+              <Menu className="w-5 h-5" />
+            </button>
+            <span className="text-sm font-medium text-[#57524C] truncate">
+              Workspace /{' '}
+              <span className="text-[#1E1C1A] font-semibold">
+                {selectedFolderId
+                  ? folders.find((f) => f.id === selectedFolderId)?.name || 'Folder'
+                  : navItems.find((n) => n.id === activeTab)?.label}
+              </span>
+            </span>
+          </div>
+
+          <div className="flex items-center gap-2.5 shrink-0">
+            <input
+              ref={importInputRef}
+              type="file"
+              accept=".json,application/json"
+              onChange={(e) => handleImportProjectJson(e.target.files)}
+              className="hidden"
+            />
+            <button
+              type="button"
+              onClick={() => importInputRef.current?.click()}
+              className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 text-xs font-semibold text-[#1E1C1A] bg-white hover:bg-[#F3EDE2] border border-[#D5CCC0] rounded-lg transition-colors whitespace-nowrap"
+            >
+              <Upload className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">Import JSON</span>
+              <span className="sm:hidden">Import</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setNewDesignOpen(true)}
+              className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-[#E85D4A] hover:bg-[#D14836] rounded-lg transition-colors whitespace-nowrap"
+            >
+              <Plus className="w-4 h-4" />
+              New Design
+            </button>
+          </div>
+        </header>
+
+        <main className="flex-1 p-4 sm:p-6 lg:p-8 overflow-y-auto">
+          {isProjectListTab ? (
+            <div className="space-y-6">
+              {/* Filter & Search Toolbar */}
+              <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                  <h1 className="font-display text-2xl font-bold text-[#1E1C1A]">
+                    {selectedFolderId
+                      ? folders.find((f) => f.id === selectedFolderId)?.name
+                      : activeTab === 'recent'
+                        ? 'Recent Designs'
+                        : activeTab === 'favorites'
+                          ? 'Favorite Designs'
+                          : 'All Designs'}
+                  </h1>
+                  <p className="text-xs text-[#57524C] mt-0.5 tabular-nums">
+                    {filteredProjects.length} {filteredProjects.length === 1 ? 'project' : 'projects'} in local workspace
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <div className="relative flex-1 sm:flex-initial">
+                    <Search className="w-4 h-4 text-[#756F67] absolute left-3 top-1/2 -translate-y-1/2" />
+                    <input
+                      type="search"
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      placeholder="Search designs..."
+                      className="pl-9 pr-3 py-2 text-sm bg-white border border-[#E6DFD3] rounded-lg w-full sm:w-56"
+                    />
+                  </div>
+
+                  <select
+                    value={sortKey}
+                    onChange={(e) => setSortKey(e.target.value as SortKey)}
+                    aria-label="Sort designs"
+                    className="px-3 py-2 text-xs font-medium bg-white border border-[#E6DFD3] rounded-lg text-[#1E1C1A]"
+                  >
+                    <option value="updatedAt">Last Edited</option>
+                    <option value="createdAt">Newest Created</option>
+                    <option value="title">Title A–Z</option>
+                  </select>
+
+                  <div className="flex items-center p-0.5 bg-white border border-[#E6DFD3] rounded-lg">
+                    <button
+                      type="button"
+                      onClick={() => setViewMode('grid')}
+                      aria-label="Grid view"
+                      className={`p-1.5 rounded-md ${
+                        viewMode === 'grid' ? 'bg-[#1E1C1A] text-white' : 'text-[#57524C]'
+                      }`}
