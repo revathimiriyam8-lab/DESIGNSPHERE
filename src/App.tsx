@@ -121,3 +121,127 @@ function DesignSphereRouter() {
         })
       );
       const project: DesignProject = {
+        id: `prj-${Date.now().toString(36)}`,
+        ownerId: activeSession.userId,
+        title: tpl.title,
+        folderId: null,
+        isFavorite: false,
+        createdAt: Date.now(),
+        updatedAt: Date.now(),
+        thumbnailDataUrl: tpl.previewImageUrl || '',
+        activeArtboardId: clonedArtboards[0].id,
+        artboards: clonedArtboards,
+      };
+      await putInStore('projects', project);
+      navigate(`#/editor/${project.id}`);
+    },
+    [navigate]
+  );
+
+  const handleAuthenticated = async (nextSession: AuthSession) => {
+    setSession(nextSession);
+    if (pendingTemplateId) {
+      const tplId = pendingTemplateId;
+      setPendingTemplateId(null);
+      await instantiateTemplateAndOpen(tplId, nextSession);
+    } else {
+      navigate('#/dashboard');
+    }
+  };
+
+  const handleQuickDemoLogin = async () => {
+    try {
+      const demoSession = await loginWithDemoAccount();
+      setSession(demoSession);
+      showToast('Welcome to the Demo Studio Workspace', 'success');
+      navigate('#/dashboard');
+    } catch {
+      navigate('#/login');
+    }
+  };
+
+  const handleUseTemplateFromLanding = async (templateId: string) => {
+    const active = getStoredSession();
+    if (active) {
+      await instantiateTemplateAndOpen(templateId, active);
+    } else {
+      setPendingTemplateId(templateId);
+      showToast('Sign in or use the Demo Account to edit this template', 'info');
+      navigate('#/login');
+    }
+  };
+
+  const handleLogout = () => {
+    logoutUser();
+    setSession(null);
+    showToast('Signed out of local workspace', 'info');
+    navigate('#/');
+  };
+
+  if (route.page === 'landing') {
+    return (
+      <LandingPage
+        session={session}
+        onNavigate={navigate}
+        onUseTemplateFromLanding={handleUseTemplateFromLanding}
+        onQuickDemoLogin={handleQuickDemoLogin}
+      />
+    );
+  }
+
+  if (
+    route.page === 'login' ||
+    route.page === 'register' ||
+    route.page === 'forgot-password'
+  ) {
+    if (session) return null;
+    return (
+      <AuthPages
+        mode={route.page}
+        reason={route.page === 'login' ? route.reason : undefined}
+        onNavigate={navigate}
+        onAuthenticated={handleAuthenticated}
+      />
+    );
+  }
+
+  // Protected views require valid session
+  if (!session) {
+    return null;
+  }
+
+  if (route.page === 'editor') {
+    return (
+      <EditorPage
+        session={session}
+        projectId={route.projectId}
+        onBackToDashboard={() => navigate('#/dashboard')}
+      />
+    );
+  }
+
+  return (
+    <DashboardPage
+      session={session}
+      onOpenEditor={(pid) => navigate(`#/editor/${pid}`)}
+      onLogout={handleLogout}
+      onSessionUpdated={(next) => {
+        if (!next) {
+          setSession(null);
+          navigate('#/login?reason=expired');
+        } else {
+          setSession(next);
+        }
+      }}
+      onNavigateLanding={() => navigate('#/')}
+    />
+  );
+}
+
+export default function App() {
+  return (
+    <ToastProvider>
+      <DesignSphereRouter />
+    </ToastProvider>
+  );
+}
