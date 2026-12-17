@@ -664,3 +664,170 @@ export function DashboardPage({
                       className={`p-1.5 rounded-md ${
                         viewMode === 'grid' ? 'bg-[#1E1C1A] text-white' : 'text-[#57524C]'
                       }`}
+                    >
+                      <Grid className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setViewMode('list')}
+                      aria-label="List view"
+                      className={`p-1.5 rounded-md ${
+                        viewMode === 'list' ? 'bg-[#1E1C1A] text-white' : 'text-[#57524C]'
+                      }`}
+                    >
+                      <List className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              {loading ? (
+                <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+                  {[1, 2, 3, 4].map((n) => (
+                    <div
+                      key={n}
+                      className="bg-white border border-[#E6DFD3] rounded-2xl h-64 animate-pulse"
+                    />
+                  ))}
+                </div>
+              ) : filteredProjects.length === 0 ? (
+                <div className="bg-white border border-[#E6DFD3] rounded-2xl p-12 text-center max-w-xl mx-auto">
+                  <p className="font-display text-lg font-bold text-[#1E1C1A]">
+                    {searchQuery ? 'No designs match your search' : 'No designs in this view yet'}
+                  </p>
+                  <p className="text-sm text-[#57524C] mt-1.5">
+                    Create a blank multi-artboard canvas, pick a studio template, or import a saved JSON project.
+                  </p>
+                  <div className="mt-5 flex flex-wrap justify-center gap-3">
+                    <button
+                      type="button"
+                      onClick={() => setNewDesignOpen(true)}
+                      className="px-4 py-2 text-xs font-semibold text-white bg-[#E85D4A] hover:bg-[#D14836] rounded-lg"
+                    >
+                      Create Blank Design
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setActiveTab('templates');
+                        setSelectedFolderId(null);
+                      }}
+                      className="px-4 py-2 text-xs font-semibold text-[#1E1C1A] bg-[#FAF6F0] border border-[#D5CCC0] rounded-lg"
+                    >
+                      Browse Templates
+                    </button>
+                  </div>
+                </div>
+              ) : viewMode === 'grid' ? (
+                <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+                  {filteredProjects.map((project) => {
+                    const ab = project.artboards[0];
+                    return (
+                      <div
+                        key={project.id}
+                        className="group bg-white border border-[#E6DFD3] rounded-2xl overflow-hidden flex flex-col justify-between hover:border-[#D5CCC0] transition-colors"
+                      >
+                        <button
+                          type="button"
+                          onClick={() => onOpenEditor(project.id)}
+                          className="aspect-[4/3] w-full bg-[#F3EDE2] overflow-hidden relative text-left"
+                        >
+                          {project.thumbnailDataUrl ? (
+                            <img
+                              src={project.thumbnailDataUrl}
+                              alt={project.title}
+                              referrerPolicy="no-referrer"
+                              className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-200"
+                            />
+                          ) : (
+                            <div
+                              className="w-full h-full p-5 flex flex-col justify-between"
+                              style={{ backgroundColor: ab?.background.color || '#FAF6F0' }}
+                            >
+                              <span className="text-[11px] font-mono text-[#756F67]">
+                                {ab?.width} × {ab?.height}
+                              </span>
+                              <span className="font-display text-base font-bold text-[#1E1C1A] line-clamp-2">
+                                {project.title}
+                              </span>
+                            </div>
+                          )}
+                        </button>
+
+                        <div className="p-4 space-y-3">
+                          <div className="flex items-start justify-between gap-2">
+                            <button
+                              type="button"
+                              onClick={() => onOpenEditor(project.id)}
+                              className="text-left min-w-0 flex-1"
+                            >
+                              <h3 className="text-sm font-semibold text-[#1E1C1A] truncate hover:text-[#E85D4A]">
+                                {project.title}
+                              </h3>
+                              <p className="text-[11px] text-[#756F67] mt-0.5 tabular-nums">
+                                {project.artboards.length}{' '}
+                                {project.artboards.length === 1 ? 'artboard' : 'artboards'} ·{' '}
+                                {new Date(project.updatedAt).toLocaleDateString()}
+                              </p>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => toggleFavorite(project)}
+                              aria-label={project.isFavorite ? 'Remove favorite' : 'Mark favorite'}
+                              className={`p-1 rounded ${
+                                project.isFavorite
+                                  ? 'text-[#E85D4A]'
+                                  : 'text-[#9A938A] hover:text-[#1E1C1A]'
+                              }`}
+                            >
+                              <Star
+                                className="w-4 h-4"
+                                fill={project.isFavorite ? 'currentColor' : 'none'}
+                              />
+                            </button>
+                          </div>
+
+                          <div className="pt-2 border-t border-[#E6DFD3] flex items-center justify-between gap-2">
+                            <select
+                              value={project.folderId || ''}
+                              onChange={(e) =>
+                                moveProjectToFolder(project, e.target.value || null)
+                              }
+                              aria-label="Assign folder"
+                              className="text-[11px] bg-[#FAF6F0] border border-[#E6DFD3] rounded px-2 py-1 text-[#57524C] max-w-[110px] truncate"
+                            >
+                              <option value="">No Folder</option>
+                              {folders.map((f) => (
+                                <option key={f.id} value={f.id}>
+                                  {f.name}
+                                </option>
+                              ))}
+                            </select>
+
+                            <div className="flex items-center gap-1">
+                              <button
+                                type="button"
+                                onClick={() => duplicateProject(project)}
+                                title="Duplicate"
+                                aria-label="Duplicate design"
+                                className="p-1.5 rounded text-[#57524C] hover:text-[#1E1C1A] hover:bg-[#FAF6F0]"
+                              >
+                                <Copy className="w-3.5 h-3.5" />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => exportProjectJson(project)}
+                                title="Export JSON"
+                                aria-label="Export design JSON"
+                                className="p-1.5 rounded text-[#57524C] hover:text-[#1E1C1A] hover:bg-[#FAF6F0]"
+                              >
+                                <Download className="w-3.5 h-3.5" />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setDeleteTarget(project)}
+                                title="Delete"
+                                aria-label="Delete design"
+                                className="p-1.5 rounded text-[#57524C] hover:text-[#B33828] hover:bg-[#FCE9E6]"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
