@@ -1149,3 +1149,233 @@ export function EditorPage({
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
+    a.href = url;
+    a.download = `${current.title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.designsphere.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast('Exported editable JSON project', 'success');
+  };
+
+  // Panning handlers on outer viewport
+  const isPanningDragRef = useRef(false);
+  const panStartRef = useRef({ x: 0, y: 0, origX: 0, origY: 0 });
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-[#FAF6F0] flex items-center justify-center">
+        <div className="text-center space-y-2">
+          <div className="w-8 h-8 rounded-full border-2 border-[#E85D4A] border-t-transparent animate-spin mx-auto" />
+          <p className="text-sm text-[#57524C]">Loading studio canvas...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (loadError || !project || !activeArtboard) {
+    return (
+      <div className="min-h-screen bg-[#FAF6F0] flex items-center justify-center p-6">
+        <div className="bg-white border border-[#E6DFD3] rounded-2xl p-8 max-w-md w-full text-center space-y-4">
+          <h1 className="font-display text-xl font-bold text-[#1E1C1A]">Unable to Open Project</h1>
+          <p className="text-sm text-[#57524C]">{loadError || 'This project could not be loaded.'}</p>
+          <button
+            type="button"
+            onClick={onBackToDashboard}
+            className="px-5 py-2.5 text-xs font-semibold text-white bg-[#E85D4A] rounded-lg"
+          >
+            Return to Dashboard
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  const canUndo = historyTick >= 0 && historyRef.current.index > 0;
+  const canRedo =
+    historyTick >= 0 && historyRef.current.index < historyRef.current.stack.length - 1;
+
+  return (
+    <div className="h-screen w-screen overflow-hidden flex flex-col bg-[#EFEAE1] text-[#1E1C1A]">
+      <EditorToolbar
+        projectTitle={project.title}
+        onChangeTitle={(title) => {
+          const next = { ...project, title };
+          setProject(next);
+          projectRef.current = next;
+          scheduleSave();
+        }}
+        onBackToDashboard={async () => {
+          await persistProjectState(true);
+          onBackToDashboard();
+        }}
+        canUndo={canUndo}
+        canRedo={canRedo}
+        onUndo={handleUndo}
+        onRedo={handleRedo}
+        zoom={zoom}
+        onZoomIn={() => setZoom((z) => Math.min(2.5, Number((z + 0.1).toFixed(2))))}
+        onZoomOut={() => setZoom((z) => Math.max(0.2, Number((z - 0.1).toFixed(2))))}
+        onFitScreen={() => fitArtboardToViewport(activeArtboard.width, activeArtboard.height)}
+        toolMode={toolMode}
+        onChangeToolMode={setToolMode}
+        snapEnabled={snapEnabled}
+        onToggleSnap={() => setSnapEnabled((v) => !v)}
+        showGrid={showGrid}
+        onToggleGrid={() => setShowGrid((v) => !v)}
+        onSaveNow={async () => {
+          await persistProjectState(true);
+          showToast('Project saved locally', 'success');
+        }}
+        onCreateSnapshot={() => handleCreateSnapshot()}
+        lastSavedAt={lastSavedAt}
+        onExportPng={handleExportPng}
+        onExportSvg={handleExportSvg}
+        onExportJson={handleExportJson}
+        onOpenShortcuts={() => setShortcutsOpen(true)}
+      />
+
+      <div className="flex-1 flex flex-col lg:flex-row min-h-0 overflow-hidden">
+        <EditorSidebar
+          collapsed={sidebarCollapsed}
+          onToggleCollapse={() => setSidebarCollapsed((v) => !v)}
+          activeTab={sidebarTab}
+          onChangeTab={setSidebarTab}
+          onAddText={addText}
+          onAddShape={addShape}
+          onAddVectorIcon={addVectorIcon}
+          onInsertImageUrl={insertImageFromUrl}
+          onUploadImageFile={handleUploadImageFile}
+          userAssets={userAssets}
+          brandKits={brandKits}
+          onApplyBrandColor={(hex) => {
+            const canvas = fabricRef.current;
+            const active = canvas?.getActiveObject();
+            if (active) {
+              updateSelectedObject('fill', hex);
+            } else {
+              updateArtboardBg({ ...activeArtboard.background, type: 'solid', color: hex });
+            }
+          }}
+          onApplyTemplateToArtboard={async (tpl: TemplateDefinition) => {
+            const tplAb = tpl.artboards[0];
+            const canvas = fabricRef.current;
+            if (!tplAb || !canvas) return;
+            isRestoringRef.current = true;
+            canvas.setDimensions({ width: tplAb.width, height: tplAb.height });
+            await canvas.loadFromJSON(tplAb.fabricJson);
+            applyArtboardBackground(canvas, tplAb.background);
+            canvas.getObjects().forEach((o) => styleObjectControls(o));
+            canvas.requestRenderAll();
+            isRestoringRef.current = false;
+            updateArtboard({
+              width: tplAb.width,
+              height: tplAb.height,
+              background: tplAb.background,
+              fabricJson: tplAb.fabricJson,
+            });
+            fitArtboardToViewport(tplAb.width, tplAb.height);
+            syncLayersAndSelection();
+            pushHistory();
+            showToast(`Applied template "${tpl.title}"`, 'success');
+          }}
+          layers={layers}
+          onSelectLayer={(idx) => {
+            const canvas = fabricRef.current;
+            const objs = canvas?.getObjects() || [];
+            const obj = objs[idx];
+            if (!canvas || !obj || !obj.selectable) return;
+            canvas.setActiveObject(obj);
+            canvas.requestRenderAll();
+          }}
+          onToggleLayerVisibility={(idx) => {
+            const canvas = fabricRef.current;
+            const obj = canvas?.getObjects()[idx];
+            if (!canvas || !obj) return;
+            obj.set('visible', obj.visible === false);
+            canvas.requestRenderAll();
+            syncLayersAndSelection();
+            pushHistory();
+          }}
+          onToggleLayerLock={(idx) => {
+            const canvas = fabricRef.current;
+            const obj = canvas?.getObjects()[idx] as (FabricObject & { locked?: boolean }) | undefined;
+            if (!canvas || !obj) return;
+            const nextLocked = !obj.locked;
+            obj.locked = nextLocked;
+            obj.set({ selectable: !nextLocked, evented: !nextLocked });
+            if (nextLocked) canvas.discardActiveObject();
+            canvas.requestRenderAll();
+            syncLayersAndSelection();
+            pushHistory();
+          }}
+          onMoveLayer={(idx, dir) => {
+            const canvas = fabricRef.current;
+            const obj = canvas?.getObjects()[idx];
+            if (!canvas || !obj) return;
+            if (dir === 'up') canvas.bringObjectForward(obj);
+            else canvas.sendObjectBackwards(obj);
+            canvas.requestRenderAll();
+            syncLayersAndSelection();
+            pushHistory();
+          }}
+          onDeleteLayer={(idx) => {
+            const canvas = fabricRef.current;
+            const obj = canvas?.getObjects()[idx];
+            if (!canvas || !obj) return;
+            canvas.remove(obj);
+            canvas.requestRenderAll();
+            syncLayersAndSelection();
+            pushHistory();
+          }}
+          onDuplicateSelected={handleDuplicate}
+          onGroupSelected={() => {
+            const canvas = fabricRef.current;
+            if (canvas && groupSelectedObjects(canvas)) {
+              syncLayersAndSelection();
+              pushHistory();
+            }
+          }}
+          onUngroupSelected={() => {
+            const canvas = fabricRef.current;
+            if (canvas && ungroupSelectedObject(canvas)) {
+              syncLayersAndSelection();
+              pushHistory();
+            }
+          }}
+          snapshots={snapshots}
+          onCreateSnapshot={(label) => handleCreateSnapshot(label)}
+          onRestoreSnapshot={handleRestoreSnapshot}
+          onDeleteSnapshot={async (id) => {
+            await deleteFromStore('snapshots', id);
+            setSnapshots((prev) => prev.filter((s) => s.id !== id));
+          }}
+        />
+
+        {/* Spacious Center Viewport + Bottom Artboard Strip */}
+        <div className="flex-1 flex flex-col min-w-0 min-h-0">
+          <div
+            ref={viewportRef}
+            onWheel={(e) => {
+              if (e.ctrlKey || e.metaKey) {
+                e.preventDefault();
+                const delta = e.deltaY > 0 ? -0.06 : 0.06;
+                setZoom((z) => Math.max(0.2, Math.min(2.5, Number((z + delta).toFixed(2)))));
+              }
+            }}
+            onMouseDown={(e) => {
+              if (toolMode === 'pan' || e.button === 1) {
+                isPanningDragRef.current = true;
+                panStartRef.current = {
+                  x: e.clientX,
+                  y: e.clientY,
+                  origX: panOffset.x,
+                  origY: panOffset.y,
+                };
+              }
+            }}
+            onMouseMove={(e) => {
+              if (!isPanningDragRef.current) return;
+              setPanOffset({
+                x: panStartRef.current.origX + (e.clientX - panStartRef.current.x),
+                y: panStartRef.current.origY + (e.clientY - panStartRef.current.y),
+              });
+            }}
