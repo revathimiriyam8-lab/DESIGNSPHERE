@@ -261,3 +261,135 @@ export function PropertiesPanel({
               ))}
             </div>
 
+            {artboard.background.type === 'solid' ? (
+              <div className="flex items-center gap-2.5">
+                <input
+                  type="color"
+                  value={artboard.background.color}
+                  onChange={(e) =>
+                    onUpdateArtboardBg({ ...artboard.background, color: e.target.value })
+                  }
+                  className="w-9 h-8 rounded border border-[#D5CCC0] cursor-pointer"
+                />
+                <input
+                  type="text"
+                  value={artboard.background.color}
+                  onChange={(e) =>
+                    onUpdateArtboardBg({ ...artboard.background, color: e.target.value })
+                  }
+                  className="flex-1 px-2.5 py-1.5 text-xs font-mono bg-[#FAF6F0] border border-[#D5CCC0] rounded-lg uppercase"
+                />
+              </div>
+            ) : (
+              <div className="space-y-2.5">
+                <div className="grid grid-cols-2 gap-2">
+                  <div>
+                    <span className="block text-[10px] text-[#756F67] mb-1">Start</span>
+                    <input
+                      type="color"
+                      value={artboard.background.gradientStart}
+                      onChange={(e) =>
+                        onUpdateArtboardBg({
+                          ...artboard.background,
+                          gradientStart: e.target.value,
+                        })
+                      }
+                      className="w-full h-8 rounded border border-[#D5CCC0] cursor-pointer"
+                    />
+                  </div>
+                  <div>
+                    <span className="block text-[10px] text-[#756F67] mb-1">End</span>
+                    <input
+                      type="color"
+                      value={artboard.background.gradientEnd}
+                      onChange={(e) =>
+                        onUpdateArtboardBg({
+                          ...artboard.background,
+                          gradientEnd: e.target.value,
+                        })
+                      }
+                      className="w-full h-8 rounded border border-[#D5CCC0] cursor-pointer"
+                    />
+                  </div>
+                </div>
+                {artboard.background.type === 'linear' && (
+                  <div>
+                    <div className="flex justify-between text-[11px] text-[#57524C] mb-1">
+                      <span>Angle</span>
+                      <span className="font-mono tabular-nums">{artboard.background.gradientAngle}°</span>
+                    </div>
+                    <input
+                      type="range"
+                      min={0}
+                      max={360}
+                      value={artboard.background.gradientAngle}
+                      onChange={(e) =>
+                        onUpdateArtboardBg({
+                          ...artboard.background,
+                          gradientAngle: Number(e.target.value),
+                        })
+                      }
+                      className="w-full accent-[#E85D4A]"
+                    />
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        </div>
+      ) : (
+        /* Object Properties */
+        <div className="space-y-5">
+          <div className="flex items-center justify-between gap-2 pb-3 border-b border-[#E6DFD3]">
+            <div className="min-w-0">
+              <p className="text-[10px] font-mono uppercase tracking-wider text-[#E85D4A]">
+                {selected.isMulti ? `${selected.count} Objects Selected` : selected.isGroup ? 'Group' : 'Layer'}
+              </p>
+              <input
+                type="text"
+                value={selected.name}
+                disabled={selected.isMulti}
+                onChange={(e) => onUpdateObject('name', e.target.value)}
+                className="font-display text-sm font-bold text-[#1E1C1A] bg-transparent border-b border-transparent focus:border-[#E85D4A] w-full truncate disabled:opacity-75"
+              />
+            </div>
+            <div className="flex items-center gap-1 shrink-0">
+              <button
+                type="button"
+                onClick={onToggleLock}
+                title={selected.locked ? 'Unlock' : 'Lock'}
+                className={`p-1.5 rounded-lg border ${
+                  selected.locked
+                    ? 'bg-[#FCE9E6] border-[#E85D4A] text-[#B33828]'
+                    : 'bg-[#FAF6F0] border-[#E6DFD3] text-[#57524C]'
+                }`}
+              >
+                {selected.locked ? <Lock className="w-3.5 h-3.5" /> : <Unlock className="w-3.5 h-3.5" />}
+              </button>
+              <button
+                type="button"
+                onClick={onDuplicate}
+                title="Duplicate (Ctrl+D)"
+                className="p-1.5 rounded-lg bg-[#FAF6F0] border border-[#E6DFD3] text-[#57524C] hover:text-[#1E1C1A]"
+              >
+                <Copy className="w-3.5 h-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={onDelete}
+                title="Delete (Del)"
+                className="p-1.5 rounded-lg bg-[#FAF6F0] border border-[#E6DFD3] text-[#57524C] hover:text-[#B33828]"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          </div>
+
+          {/* Group / Ungroup */}
+          {(selected.isMulti || selected.isGroup) && (
+            <div className="flex gap-2">
+              {selected.isMulti && (
+                <button
+                  type="button"
+                  onClick={onGroup}
+                  className="flex-1 py-1.5 px-3 text-xs font-semibold bg-[#1E1C1A] text-white rounded-lg flex items-center justify-center gap-1.5"
