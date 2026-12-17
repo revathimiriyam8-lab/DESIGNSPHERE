@@ -919,3 +919,233 @@ export function EditorPage({
     canvas.setActiveObject(cropRect);
     canvas.requestRenderAll();
     setCropMode(true);
+  };
+
+  const applyCropMode = () => {
+    const canvas = fabricRef.current;
+    const img = cropTargetRef.current;
+    const rect = cropRectRef.current;
+    if (!canvas || !img || !rect) return;
+
+    applyCropToImage(img, rect);
+    canvas.remove(rect);
+    img.set({ selectable: true, evented: true });
+    canvas.setActiveObject(img);
+    canvas.requestRenderAll();
+    cropTargetRef.current = null;
+    cropRectRef.current = null;
+    setCropMode(false);
+    syncLayersAndSelection();
+    pushHistory();
+    showToast('Image cropped', 'success');
+  };
+
+  const cancelCropMode = () => {
+    const canvas = fabricRef.current;
+    const img = cropTargetRef.current;
+    const rect = cropRectRef.current;
+    if (canvas && rect) canvas.remove(rect);
+    if (img) {
+      img.set({ selectable: true, evented: true });
+      canvas?.setActiveObject(img);
+    }
+    canvas?.requestRenderAll();
+    cropTargetRef.current = null;
+    cropRectRef.current = null;
+    setCropMode(false);
+  };
+
+  const resetCrop = () => {
+    const canvas = fabricRef.current;
+    const active = canvas?.getActiveObject();
+    if (!canvas || !(active instanceof FabricImage)) return;
+    const el = active.getElement();
+    const natW = el instanceof HTMLImageElement ? el.naturalWidth : active.width;
+    const natH = el instanceof HTMLImageElement ? el.naturalHeight : active.height;
+    active.set({ cropX: 0, cropY: 0, width: natW, height: natH });
+    active.setCoords();
+    canvas.requestRenderAll();
+    syncLayersAndSelection();
+    pushHistory();
+  };
+
+  const updateImageFilters = (opts: { grayscale: boolean; sepia: boolean; brightness: number }) => {
+    const canvas = fabricRef.current;
+    const active = canvas?.getActiveObject();
+    if (!canvas || !(active instanceof FabricImage)) return;
+
+    const nextFilters = [];
+    if (opts.grayscale) nextFilters.push(new filters.Grayscale());
+    if (opts.sepia) nextFilters.push(new filters.Sepia());
+    if (opts.brightness !== 0) nextFilters.push(new filters.Brightness({ brightness: opts.brightness }));
+
+    active.filters = nextFilters;
+    active.applyFilters();
+    canvas.requestRenderAll();
+    syncLayersAndSelection();
+    pushHistory();
+  };
+
+  // Artboard Multi-Page management
+  const switchArtboard = async (nextId: string) => {
+    if (!project || nextId === project.activeArtboardId) return;
+    if (cropMode) cancelCropMode();
+    await persistProjectState(true);
+    const updated = { ...projectRef.current!, activeArtboardId: nextId };
+    setProject(updated);
+    projectRef.current = updated;
+  };
+
+  const addArtboard = async () => {
+    if (!project || !activeArtboard) return;
+    await persistProjectState(true);
+    const nb = createBlankArtboard(
+      `Artboard ${project.artboards.length + 1}`,
+      activeArtboard.width,
+      activeArtboard.height,
+      '#FFFFFF'
+    );
+    const updated: DesignProject = {
+      ...projectRef.current!,
+      artboards: [...projectRef.current!.artboards, nb],
+      activeArtboardId: nb.id,
+      updatedAt: Date.now(),
+    };
+    setProject(updated);
+    projectRef.current = updated;
+    await putInStore('projects', updated);
+    showToast(`Added ${nb.name}`, 'success');
+  };
+
+  const duplicateArtboard = async () => {
+    if (!project || !activeArtboard) return;
+    await persistProjectState(true);
+    const currentAb = projectRef.current!.artboards.find(
+      (a) => a.id === projectRef.current!.activeArtboardId
+    );
+    if (!currentAb) return;
+    const cloned: Artboard = {
+      ...JSON.parse(JSON.stringify(currentAb)),
+      id: `ab-${Date.now().toString(36)}`,
+      name: `${currentAb.name} Copy`,
+    };
+    const updated: DesignProject = {
+      ...projectRef.current!,
+      artboards: [...projectRef.current!.artboards, cloned],
+      activeArtboardId: cloned.id,
+      updatedAt: Date.now(),
+    };
+    setProject(updated);
+    projectRef.current = updated;
+    await putInStore('projects', updated);
+    showToast('Artboard duplicated', 'success');
+  };
+
+  const deleteArtboard = async (id: string) => {
+    if (!project || project.artboards.length <= 1) return;
+    const remaining = project.artboards.filter((a) => a.id !== id);
+    const updated: DesignProject = {
+      ...project,
+      artboards: remaining,
+      activeArtboardId:
+        project.activeArtboardId === id ? remaining[0].id : project.activeArtboardId,
+      updatedAt: Date.now(),
+    };
+    setProject(updated);
+    projectRef.current = updated;
+    await putInStore('projects', updated);
+    showToast('Artboard removed', 'info');
+  };
+
+  // Snapshots
+  const handleCreateSnapshot = async (label?: string) => {
+    await persistProjectState(true);
+    const current = projectRef.current;
+    if (!current) return;
+    const snap: ProjectSnapshot = {
+      id: `snp-${Date.now().toString(36)}`,
+      projectId: current.id,
+      ownerId: session.userId,
+      label: label || `Snapshot ${snapshots.length + 1}`,
+      createdAt: Date.now(),
+      artboards: JSON.parse(JSON.stringify(current.artboards)),
+      thumbnailDataUrl: current.thumbnailDataUrl,
+    };
+    await putInStore('snapshots', snap);
+    setSnapshots((prev) => [snap, ...prev]);
+    showToast(`Saved snapshot "${snap.label}"`, 'success');
+  };
+
+  const handleRestoreSnapshot = async (snap: ProjectSnapshot) => {
+    if (!project) return;
+    const restoredArtboards: Artboard[] = JSON.parse(JSON.stringify(snap.artboards));
+    const updated: DesignProject = {
+      ...project,
+      artboards: restoredArtboards,
+      activeArtboardId: restoredArtboards[0].id,
+      updatedAt: Date.now(),
+    };
+    setProject(updated);
+    projectRef.current = updated;
+    await putInStore('projects', updated);
+    // Reload canvas immediately
+    const canvas = fabricRef.current;
+    if (canvas) {
+      isRestoringRef.current = true;
+      canvas.setDimensions({ width: restoredArtboards[0].width, height: restoredArtboards[0].height });
+      await canvas.loadFromJSON(restoredArtboards[0].fabricJson);
+      applyArtboardBackground(canvas, restoredArtboards[0].background);
+      canvas.getObjects().forEach((o) => styleObjectControls(o));
+      canvas.requestRenderAll();
+      isRestoringRef.current = false;
+      syncLayersAndSelection();
+      fitArtboardToViewport(restoredArtboards[0].width, restoredArtboards[0].height);
+    }
+    showToast(`Restored "${snap.label}"`, 'success');
+  };
+
+  // Exports
+  const handleExportPng = (multiplier: number) => {
+    const canvas = fabricRef.current;
+    if (!canvas || !project) return;
+    if (cropMode) cancelCropMode();
+    canvas.discardActiveObject();
+    canvas.requestRenderAll();
+    const url = canvas.toDataURL({ format: 'png', multiplier });
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${project.title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${multiplier}x.png`;
+    a.click();
+    showToast(`Exported ${multiplier}× PNG`, 'success');
+  };
+
+  const handleExportSvg = () => {
+    const canvas = fabricRef.current;
+    if (!canvas || !project) return;
+    if (cropMode) cancelCropMode();
+    canvas.discardActiveObject();
+    canvas.requestRenderAll();
+    const svg = canvas.toSVG();
+    const blob = new Blob([svg], { type: 'image/svg+xml' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${project.title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.svg`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast('Exported SVG vector file', 'success');
+  };
+
+  const handleExportJson = async () => {
+    await persistProjectState(true);
+    const current = projectRef.current;
+    if (!current) return;
+    const payload = {
+      app: 'DesignSphereProject',
+      version: 1,
+      exportedAt: Date.now(),
+      project: current,
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
