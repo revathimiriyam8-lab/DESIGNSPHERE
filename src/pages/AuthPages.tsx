@@ -218,3 +218,114 @@ export function AuthPages({
                           setResetStep('email');
                           onNavigate('#/forgot-password');
                         }}
+                        className="text-xs font-medium text-[#E85D4A] hover:underline"
+                      >
+                        Forgot password?
+                      </button>
+                    </div>
+                    <div className="relative">
+                      <input
+                        id="login-password"
+                        type={showPassword ? 'text' : 'password'}
+                        required
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        placeholder="Enter your password"
+                        className="w-full px-3.5 py-2.5 pr-10 text-sm bg-[#FAF6F0] border border-[#D5CCC0] rounded-lg text-[#1E1C1A]"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowPassword((v) => !v)}
+                        aria-label={showPassword ? 'Hide password' : 'Show password'}
+                        className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#756F67] hover:text-[#1E1C1A] p-1"
+                      >
+                        {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                      </button>
+                    </div>
+                  </div>
+
+                  <button
+                    type="submit"
+                    disabled={loading}
+                    className="w-full py-2.5 px-4 text-sm font-semibold text-white bg-[#E85D4A] hover:bg-[#D14836] disabled:opacity-60 rounded-lg transition-colors flex items-center justify-center gap-2"
+                  >
+                    {loading && <Loader2 className="w-4 h-4 animate-spin" />}
+                    Sign In
+                  </button>
+                </form>
+
+                <div className="my-5 flex items-center gap-3 text-xs text-[#756F67]">
+                  <span className="flex-1 h-px bg-[#E6DFD3]" />
+                  <span>or explore instantly</span>
+                  <span className="flex-1 h-px bg-[#E6DFD3]" />
+                </div>
+
+                <button
+                  type="button"
+                  disabled={loading}
+                  onClick={handleDemoLogin}
+                  className="w-full py-2.5 px-4 text-sm font-semibold text-[#1E1C1A] bg-[#FAF6F0] hover:bg-[#F3EDE2] border border-[#D5CCC0] rounded-lg transition-colors"
+                >
+                  Use Demo Studio Account ({DEMO_CREDENTIALS.email})
+                </button>
+                <p className="mt-2 text-[11px] text-center font-mono text-[#756F67]">
+                  Demo password: {DEMO_CREDENTIALS.password}
+                </p>
+
+                <p className="mt-6 text-center text-sm text-[#57524C]">
+                  New to DesignSphere?{' '}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setError(null);
+                      onNavigate('#/register');
+                    }}
+                    className="font-semibold text-[#E85D4A] hover:underline"
+                  >
+                    Create local account
+                  </button>
+                </p>
+              </>
+            )}
+
+            {mode === 'register' && (
+              <>
+                <h1 className="font-display text-2xl font-bold text-[#1E1C1A]">
+                  Create your local workspace
+                </h1>
+                <p className="mt-1.5 text-sm text-[#57524C]">
+                  Your projects and brand kits stay separated under your account.
+                </p>
+
+                {error && (
+                  <div role="alert" className="mt-4 p-3 rounded-lg bg-[#FCE9E6] border border-[#E85D4A]/30 text-xs text-[#B33828] font-medium">
+                    {error}
+                  </div>
+                )}
+
+                <form onSubmit={handleRegister} className="mt-5 space-y-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label htmlFor="reg-name" className="block text-xs font-semibold text-[#3F3B36] mb-1.5">
+                        Full Name
+                      </label>
+                      <input
+                        id="reg-name"
+                        type="text"
+                        required
+                        value={name}
+                        onChange={(e) => setName(e.target.value)}
+                        placeholder="Alex Rivera"
+                        className="w-full px-3.5 py-2 text-sm bg-[#FAF6F0] border border-[#D5CCC0] rounded-lg text-[#1E1C1A]"
+                      />
+                    </div>
+                    <div>
+                      <label htmlFor="reg-role" className="block text-xs font-semibold text-[#3F3B36] mb-1.5">
+                        Role / Title
+                      </label>
+                      <input
+                        id="reg-role"
+                        type="text"
+                        value={roleTitle}
+                        onChange={(e) => setRoleTitle(e.target.value)}
+                        placeholder="Brand Designer"
