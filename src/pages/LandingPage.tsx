@@ -807,3 +807,138 @@ export function LandingPage({
                 onClick={() => onNavigate(session ? '#/dashboard' : '#/register')}
                 className={`mt-7 w-full py-2.5 px-4 text-sm font-semibold rounded-lg transition-colors whitespace-nowrap ${
                   plan.featured
+                    ? 'bg-[#E85D4A] hover:bg-[#D14836] text-white'
+                    : 'bg-[#FAF6F0] hover:bg-[#F3EDE2] text-[#1E1C1A] border border-[#D5CCC0]'
+                }`}
+              >
+                {session ? 'Open Workspace' : 'Start Free Locally'}
+              </button>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Testimonials & Proof */}
+      <section className="border-t border-[#E6DFD3] bg-[#F3EDE2]/60 py-16 lg:py-20">
+        <div className="max-w-[1240px] mx-auto px-6">
+          <div className="grid lg:grid-cols-12 gap-8 items-center">
+            <div className="lg:col-span-7 bg-white border border-[#E6DFD3] rounded-2xl p-7 sm:p-9">
+              <p className="text-xs font-mono uppercase tracking-[0.14em] text-[#E85D4A]">
+                Studio Testimonial
+              </p>
+              <blockquote className="mt-4 font-display text-xl sm:text-2xl font-semibold text-[#1E1C1A] leading-snug">
+                “Moving our campaign print posters and social launch cards into DesignSphere cut our client revision cycle in half—every artboard stays aligned to our Brand Kit and exports cleanly to SVG.”
+              </blockquote>
+              <div className="mt-6 flex items-center gap-4">
+                <img
+                  src="/src/assets/images/avatar_creative_director_1797395704635.jpg"
+                  alt="Elena Vance portrait"
+                  referrerPolicy="no-referrer"
+                  className="w-12 h-12 rounded-full object-cover border border-[#E6DFD3]"
+                />
+                <div>
+                  <p className="text-sm font-semibold text-[#1E1C1A]">Elena Vance</p>
+                  <p className="text-xs text-[#57524C]">
+                    Creative Director, Nord Atelier · 42% faster campaign handoff
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div className="lg:col-span-5 grid grid-cols-2 gap-4">
+              <div className="bg-white border border-[#E6DFD3] rounded-2xl p-5">
+                <p className="font-display text-3xl font-bold text-[#1E1C1A] tabular-nums">3 Formats</p>
+                <p className="mt-1 text-xs text-[#57524C]">PNG, SVG & JSON native export</p>
+              </div>
+              <div className="bg-white border border-[#E6DFD3] rounded-2xl p-5">
+                <p className="font-display text-3xl font-bold text-[#E85D4A] tabular-nums">100%</p>
+                <p className="mt-1 text-xs text-[#57524C]">Browser-local privacy & storage</p>
+              </div>
+              <div className="col-span-2 bg-[#1E1C1A] text-[#FAF6F0] rounded-2xl p-6 flex items-center justify-between gap-4">
+                <div>
+                  <p className="font-display text-lg font-semibold">Ready to open your canvas?</p>
+                  <p className="text-xs text-[#D5CCC0] mt-0.5">Instant access with local demo account or sign up.</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => onNavigate(session ? '#/dashboard' : '#/register')}
+                  className="px-4 py-2 text-xs font-semibold bg-[#E85D4A] hover:bg-[#D14836] text-white rounded-lg whitespace-nowrap shrink-0"
+                >
+                  {session ? 'Go to Dashboard' : 'Get Started'}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* FAQ */}
+      <section id="faq" className="max-w-[900px] mx-auto px-6 py-16 lg:py-20">
+        <div className="text-center mb-10">
+          <p className="text-xs font-mono uppercase tracking-[0.14em] text-[#E85D4A]">Questions</p>
+          <h2 className="mt-2 font-display text-3xl font-bold text-[#1E1C1A]">
+            Frequently asked questions
+          </h2>
+        </div>
+
+        <div className="space-y-3">
+          {FAQ_ITEMS.map((item, idx) => {
+            const isOpen = openFaqIdx === idx;
+            return (
+              <div
+                key={item.q}
+                className="bg-white border border-[#E6DFD3] rounded-xl overflow-hidden"
+              >
+                <button
+                  type="button"
+                  onClick={() => setOpenFaqIdx(isOpen ? null : idx)}
+                  aria-expanded={isOpen}
+                  className="w-full px-5 py-4 flex items-center justify-between gap-4 text-left font-semibold text-sm sm:text-base text-[#1E1C1A] hover:bg-[#FAF6F0]/60 transition-colors"
+                >
+                  <span>{item.q}</span>
+                  <ChevronDown
+                    className={`w-4 h-4 shrink-0 text-[#57524C] transition-transform ${
+                      isOpen ? 'rotate-180' : ''
+                    }`}
+                  />
+                </button>
+                {isOpen && (
+                  <div className="px-5 pb-4 text-sm text-[#57524C] leading-relaxed border-t border-[#E6DFD3]/60 pt-3">
+                    {item.a}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* Quiet Footer */}
+      <footer className="border-t border-[#E6DFD3] bg-[#FAF6F0] py-10">
+        <div className="max-w-[1240px] mx-auto px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#57524C]">
+          <div className="flex items-center gap-3">
+            <span className="font-display text-sm font-bold text-[#1E1C1A]">DesignSphere</span>
+            <span aria-hidden="true">·</span>
+            <span>Creative Design Workspace</span>
+          </div>
+          <div className="flex items-center gap-6">
+            <a href="#capabilities" className="hover:text-[#1E1C1A]">Capabilities</a>
+            <a href="#templates" className="hover:text-[#1E1C1A]">Templates</a>
+            <a href="#pricing" className="hover:text-[#1E1C1A]">Pricing</a>
+            <button
+              type="button"
+              onClick={() => onNavigate('#/login')}
+              className="hover:text-[#1E1C1A]"
+            >
+              Sign In
+            </button>
+          </div>
+          <p className="flex items-center gap-1.5">
+            <Palette className="w-3.5 h-3.5 text-[#E85D4A]" />
+            Local-first studio · No external tracking
+          </p>
+        </div>
+      </footer>
+    </div>
+  );
+}
