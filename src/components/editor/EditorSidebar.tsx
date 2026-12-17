@@ -514,3 +514,132 @@ export function EditorSidebar({
                           type="button"
                           onClick={() => onSelectLayer(layer.index)}
                           className="flex-1 min-w-0 text-left"
+                        >
+                          <span className="block font-medium text-[#1E1C1A] truncate">
+                            {layer.name}
+                          </span>
+                          <span className="block text-[10px] font-mono text-[#756F67]">
+                            {layer.type}
+                          </span>
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => onMoveLayer(layer.index, 'up')}
+                          title="Bring Forward"
+                          className="p-1 text-[#57524C] hover:text-[#1E1C1A]"
+                        >
+                          <ArrowUp className="w-3 h-3" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => onMoveLayer(layer.index, 'down')}
+                          title="Send Backward"
+                          className="p-1 text-[#57524C] hover:text-[#1E1C1A]"
+                        >
+                          <ArrowDown className="w-3 h-3" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => onToggleLayerVisibility(layer.index)}
+                          title={layer.visible ? 'Hide' : 'Show'}
+                          className="p-1 text-[#57524C] hover:text-[#1E1C1A]"
+                        >
+                          {layer.visible ? <Eye className="w-3 h-3" /> : <EyeOff className="w-3 h-3" />}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => onToggleLayerLock(layer.index)}
+                          title={layer.locked ? 'Unlock' : 'Lock'}
+                          className={`p-1 ${layer.locked ? 'text-[#E85D4A]' : 'text-[#57524C] hover:text-[#1E1C1A]'}`}
+                        >
+                          {layer.locked ? <Lock className="w-3 h-3" /> : <Unlock className="w-3 h-3" />}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => onDeleteLayer(layer.index)}
+                          title="Delete Layer"
+                          className="p-1 text-[#57524C] hover:text-[#B33828]"
+                        >
+                          <Trash2 className="w-3 h-3" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {activeTab === 'history' && (
+              <div className="space-y-4">
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    onCreateSnapshot(snapLabel.trim() || `Snapshot ${snapshots.length + 1}`);
+                    setSnapLabel('');
+                  }}
+                  className="space-y-2"
+                >
+                  <input
+                    type="text"
+                    value={snapLabel}
+                    onChange={(e) => setSnapLabel(e.target.value)}
+                    placeholder="Snapshot name (e.g. v2 Hero)"
+                    className="w-full px-3 py-2 text-xs bg-[#FAF6F0] border border-[#D5CCC0] rounded-lg"
+                  />
+                  <button
+                    type="submit"
+                    className="w-full py-2 px-3 text-xs font-semibold text-white bg-[#1E1C1A] hover:bg-[#2D2A27] rounded-lg"
+                  >
+                    Save Version Snapshot
+                  </button>
+                </form>
+
+                <div className="space-y-2">
+                  {snapshots.length === 0 ? (
+                    <p className="text-xs text-[#756F67] text-center py-4">
+                      No snapshots saved for this project yet.
+                    </p>
+                  ) : (
+                    snapshots.map((snap) => (
+                      <div
+                        key={snap.id}
+                        className="p-3 rounded-xl border border-[#E6DFD3] bg-[#FAF6F0] space-y-2"
+                      >
+                        <div className="flex items-start justify-between gap-2">
+                          <div>
+                            <p className="text-xs font-semibold text-[#1E1C1A]">{snap.label}</p>
+                            <p className="text-[10px] text-[#756F67] tabular-nums">
+                              {new Date(snap.createdAt).toLocaleString()} · {snap.artboards.length}{' '}
+                              artboards
+                            </p>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => onDeleteSnapshot(snap.id)}
+                            aria-label="Delete snapshot"
+                            className="text-[#756F67] hover:text-[#B33828]"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => onRestoreSnapshot(snap)}
+                          className="w-full py-1.5 px-2.5 text-[11px] font-semibold text-[#1E1C1A] bg-white hover:bg-[#E85D4A] hover:text-white border border-[#D5CCC0] rounded-lg flex items-center justify-center gap-1.5 transition-colors"
+                        >
+                          <RotateCcw className="w-3 h-3" />
+                          Restore Version
+                        </button>
+                      </div>
+                    ))
+                  )}
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+    </aside>
+  );
+}
