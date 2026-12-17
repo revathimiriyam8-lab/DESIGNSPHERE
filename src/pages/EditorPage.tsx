@@ -458,3 +458,233 @@ export function EditorPage({
     canvas.requestRenderAll();
     isRestoringRef.current = false;
     historyRef.current.index = nextIdx;
+    setHistoryTick((t) => t + 1);
+    syncLayersAndSelection();
+    scheduleSave();
+  }, [activeArtboard, scheduleSave, syncLayersAndSelection]);
+
+  const handleRedo = useCallback(async () => {
+    const canvas = fabricRef.current;
+    const h = historyRef.current;
+    if (!canvas || h.index >= h.stack.length - 1) return;
+    const nextIdx = h.index + 1;
+    const json = JSON.parse(h.stack[nextIdx]);
+    isRestoringRef.current = true;
+    await canvas.loadFromJSON(json);
+    canvas.getObjects().forEach((o) => styleObjectControls(o));
+    if (activeArtboard) applyArtboardBackground(canvas, activeArtboard.background);
+    canvas.requestRenderAll();
+    isRestoringRef.current = false;
+    historyRef.current.index = nextIdx;
+    setHistoryTick((t) => t + 1);
+    syncLayersAndSelection();
+    scheduleSave();
+  }, [activeArtboard, scheduleSave, syncLayersAndSelection]);
+
+  // Object operations
+  const handleDuplicate = useCallback(async () => {
+    const canvas = fabricRef.current;
+    const active = canvas?.getActiveObject();
+    if (!canvas || !active) return;
+    const cloned = await active.clone();
+    canvas.discardActiveObject();
+    cloned.set({
+      left: (cloned.left || 0) + 24,
+      top: (cloned.top || 0) + 24,
+      evented: true,
+    });
+    if (cloned instanceof ActiveSelection) {
+      cloned.canvas = canvas;
+      cloned.forEachObject((o) => {
+        ensureObjectId(o, 'Layer Copy');
+        styleObjectControls(o);
+        canvas.add(o);
+      });
+      cloned.setCoords();
+    } else {
+      ensureObjectId(cloned, `${(active as FabricObject & { name?: string }).name || 'Layer'} Copy`);
+      styleObjectControls(cloned);
+      canvas.add(cloned);
+    }
+    canvas.setActiveObject(cloned);
+    canvas.requestRenderAll();
+  }, []);
+
+  const handleDeleteSelected = useCallback(() => {
+    const canvas = fabricRef.current;
+    const active = canvas?.getActiveObject();
+    if (!canvas || !active) return;
+    if (active instanceof ActiveSelection) {
+      active.getObjects().forEach((o) => canvas.remove(o));
+      canvas.discardActiveObject();
+    } else {
+      canvas.remove(active);
+    }
+    canvas.requestRenderAll();
+    syncLayersAndSelection();
+    pushHistory();
+  }, [pushHistory, syncLayersAndSelection]);
+
+  const handleCopy = useCallback(async () => {
+    const active = fabricRef.current?.getActiveObject();
+    if (!active) return;
+    clipboardRef.current = await active.clone();
+    showToast('Copied to clipboard', 'info');
+  }, [showToast]);
+
+  const handlePaste = useCallback(async () => {
+    const canvas = fabricRef.current;
+    if (!canvas || !clipboardRef.current) return;
+    const cloned = await clipboardRef.current.clone();
+    canvas.discardActiveObject();
+    cloned.set({
+      left: (cloned.left || 0) + 28,
+      top: (cloned.top || 0) + 28,
+      evented: true,
+    });
+    if (cloned instanceof ActiveSelection) {
+      cloned.canvas = canvas;
+      cloned.forEachObject((o) => {
+        ensureObjectId(o, 'Pasted Layer');
+        styleObjectControls(o);
+        canvas.add(o);
+      });
+      cloned.setCoords();
+    } else {
+      ensureObjectId(cloned, 'Pasted Layer');
+      styleObjectControls(cloned);
+      canvas.add(cloned);
+    }
+    canvas.setActiveObject(cloned);
+    canvas.requestRenderAll();
+  }, []);
+
+  // Keyboard shortcuts
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      const isInput =
+        target?.tagName === 'INPUT' ||
+        target?.tagName === 'TEXTAREA' ||
+        target?.tagName === 'SELECT' ||
+        target?.isContentEditable;
+
+      const activeObj = fabricRef.current?.getActiveObject();
+      const isEditingText =
+        activeObj instanceof Textbox && (activeObj as Textbox & { isEditing?: boolean }).isEditing;
+
+      if (isInput || isEditingText) return;
+
+      const mod = e.metaKey || e.ctrlKey;
+
+      if (mod && e.key.toLowerCase() === 'z') {
+        e.preventDefault();
+        if (e.shiftKey) handleRedo();
+        else handleUndo();
+      } else if (mod && e.key.toLowerCase() === 'y') {
+        e.preventDefault();
+        handleRedo();
+      } else if (mod && e.key.toLowerCase() === 'c') {
+        e.preventDefault();
+        handleCopy();
+      } else if (mod && e.key.toLowerCase() === 'v') {
+        e.preventDefault();
+        handlePaste();
+      } else if (mod && e.key.toLowerCase() === 'd') {
+        e.preventDefault();
+        handleDuplicate();
+      } else if (mod && e.key.toLowerCase() === 'g') {
+        e.preventDefault();
+        const canvas = fabricRef.current;
+        if (!canvas) return;
+        if (e.shiftKey) ungroupSelectedObject(canvas);
+        else groupSelectedObjects(canvas);
+        syncLayersAndSelection();
+        pushHistory();
+      } else if (mod && e.key.toLowerCase() === 's') {
+        e.preventDefault();
+        persistProjectState(true);
+        showToast('Project saved locally', 'success');
+      } else if (mod && e.key === '0') {
+        e.preventDefault();
+        if (activeArtboard) fitArtboardToViewport(activeArtboard.width, activeArtboard.height);
+      } else if (mod && (e.key === '=' || e.key === '+')) {
+        e.preventDefault();
+        setZoom((z) => Math.min(2.5, Number((z + 0.1).toFixed(2))));
+      } else if (mod && e.key === '-') {
+        e.preventDefault();
+        setZoom((z) => Math.max(0.2, Number((z - 0.1).toFixed(2))));
+      } else if (e.key === 'Delete' || e.key === 'Backspace') {
+        e.preventDefault();
+        handleDeleteSelected();
+      } else if (e.key === '?') {
+        setShortcutsOpen((v) => !v);
+      } else if (e.key.toLowerCase() === 'h' && !mod) {
+        setToolMode('pan');
+      } else if (e.key.toLowerCase() === 'v' && !mod) {
+        setToolMode('select');
+      } else if (e.code === 'Space' && !mod && !e.repeat) {
+        e.preventDefault();
+        setToolMode((prev) => {
+          if (prev !== 'pan') {
+            (window as unknown as { __dsPrevTool?: 'select' | 'pan' }).__dsPrevTool = prev;
+          }
+          return 'pan';
+        });
+      } else if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) {
+        const canvas = fabricRef.current;
+        const active = canvas?.getActiveObject();
+        if (!canvas || !active) return;
+        e.preventDefault();
+        const step = e.shiftKey ? 10 : 1;
+        if (e.key === 'ArrowLeft') active.set('left', (active.left || 0) - step);
+        if (e.key === 'ArrowRight') active.set('left', (active.left || 0) + step);
+        if (e.key === 'ArrowUp') active.set('top', (active.top || 0) - step);
+        if (e.key === 'ArrowDown') active.set('top', (active.top || 0) + step);
+        active.setCoords();
+        canvas.requestRenderAll();
+        syncLayersAndSelection();
+        pushHistory();
+      }
+    };
+
+    const onKeyUp = (e: KeyboardEvent) => {
+      if (e.code === 'Space') {
+        const prev = (window as unknown as { __dsPrevTool?: 'select' | 'pan' }).__dsPrevTool;
+        if (prev) {
+          setToolMode(prev);
+          delete (window as unknown as { __dsPrevTool?: 'select' | 'pan' }).__dsPrevTool;
+        }
+      }
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+    window.addEventListener('keyup', onKeyUp);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('keyup', onKeyUp);
+    };
+  }, [
+    activeArtboard,
+    fitArtboardToViewport,
+    handleCopy,
+    handleDeleteSelected,
+    handleDuplicate,
+    handlePaste,
+    handleRedo,
+    handleUndo,
+    persistProjectState,
+    pushHistory,
+    showToast,
+    syncLayersAndSelection,
+  ]);
+
+  // Add elements
+  const addText = (variant: 'heading' | 'subheading' | 'body', fontFamily?: string) => {
+    const canvas = fabricRef.current;
+    if (!canvas) return;
+    const cw = canvas.getWidth();
+    const ch = canvas.getHeight();
+    const spec =
+      variant === 'heading'
+        ? { text: 'Headline Text', size: 68, weight: '700', family: fontFamily || 'Bricolage Grotesque' }
