@@ -537,3 +537,138 @@ export function LandingPage({
               </p>
             </div>
             <div className="mt-6 pt-5 border-t border-[#E6DFD3] flex flex-wrap gap-6 text-xs text-[#3F3B36] font-mono">
+              <span className="flex items-center gap-2"><Layers className="w-4 h-4 text-[#E85D4A]" /> Layer stack &amp; grouping</span>
+              <span className="flex items-center gap-2"><Grid3X3 className="w-4 h-4 text-[#E85D4A]" /> 6px magnetic snapping</span>
+            </div>
+            {/* Studio Workspace Interface Preview */}
+            <div className="mt-6 rounded-xl border border-[#E6DFD3] bg-[#EFEAE1] overflow-hidden">
+              <div className="h-7 bg-[#1E1C1A] px-3 flex items-center justify-between text-[10px] font-mono text-[#D5CCC0]">
+                <span>Autumn_Poster.designsphere</span>
+                <span>1200 × 1600 · 65%</span>
+              </div>
+              <div className="grid grid-cols-12 h-36">
+                <div className="col-span-3 bg-white border-r border-[#E6DFD3] p-2.5 space-y-1.5 text-[10px] font-mono text-[#57524C]">
+                  <div className="font-semibold text-[#1E1C1A]">Layers</div>
+                  <div className="px-1.5 py-1 rounded bg-[#FDF4F2] text-[#E85D4A] border border-[#E85D4A]/40 truncate">Headline</div>
+                  <div className="px-1.5 py-1 rounded bg-[#FAF6F0] truncate">Coral Sun</div>
+                  <div className="px-1.5 py-1 rounded bg-[#FAF6F0] truncate">Arch Mask</div>
+                </div>
+                <div className="col-span-6 p-3 flex items-center justify-center relative">
+                  <div className="w-24 h-28 bg-[#FAF6F0] border border-[#E85D4A] shadow-sm p-2 flex flex-col justify-between">
+                    <div className="w-7 h-7 rounded-full bg-[#E85D4A]" />
+                    <div className="space-y-1">
+                      <div className="h-1.5 w-14 bg-[#1E1C1A] rounded-full" />
+                      <div className="h-1 w-10 bg-[#756F67] rounded-full" />
+                    </div>
+                  </div>
+                </div>
+                <div className="col-span-3 bg-white border-l border-[#E6DFD3] p-2.5 space-y-1.5 text-[10px] font-mono text-[#57524C]">
+                  <div className="font-semibold text-[#1E1C1A]">Inspector</div>
+                  <div className="flex justify-between"><span>X</span><span>150</span></div>
+                  <div className="flex justify-between"><span>Y</span><span>150</span></div>
+                  <div className="h-3 rounded bg-[#E85D4A]" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="md:col-span-5 bg-[#1E1C1A] text-[#FAF6F0] rounded-2xl p-7 flex flex-col justify-between">
+            <div>
+              <span className="text-xs font-mono text-[#E85D4A]">02. Brand Kits & Harmonies</span>
+              <h3 className="mt-2 font-display text-2xl font-bold">
+                Consistent palettes from draft to export
+              </h3>
+              <p className="mt-3 text-sm text-[#D5CCC0] leading-relaxed">
+                Build reusable brand kits with hex swatches and heading/body font pairings, generate complementary or analogous palettes with WCAG contrast checks, and apply colors in one click.
+              </p>
+            </div>
+            <div className="mt-6 flex items-center gap-2">
+              {['#E85D4A', '#FAF6F0', '#F3EDE2', '#57524C', '#D14836'].map((hex) => (
+                <div
+                  key={hex}
+                  className="h-8 flex-1 rounded-md border border-white/15"
+                  style={{ backgroundColor: hex }}
+                  title={hex}
+                />
+              ))}
+            </div>
+          </div>
+
+          <div className="md:col-span-5 bg-white border border-[#E6DFD3] rounded-2xl p-7">
+            <span className="text-xs font-mono text-[#E85D4A]">03. Image Upload & Cropping</span>
+            <h3 className="mt-2 font-display text-xl font-bold text-[#1E1C1A]">
+              Interactive crop frames & studio filters
+            </h3>
+            <p className="mt-2.5 text-sm text-[#57524C] leading-relaxed">
+              Upload local photography into your Asset Library, crop directly on the canvas with an adjustable crop box, and tune brightness, contrast, sepia, or grayscale filters without leaving the editor.
+            </p>
+          </div>
+
+          <div className="md:col-span-7 bg-white border border-[#E6DFD3] rounded-2xl p-7">
+            <span className="text-xs font-mono text-[#E85D4A]">04. Snapshots & Open Portability</span>
+            <h3 className="mt-2 font-display text-xl font-bold text-[#1E1C1A]">
+              Version history plus PNG, SVG, and JSON exchange
+            </h3>
+            <p className="mt-2.5 text-sm text-[#57524C] leading-relaxed">
+              Save named design snapshots before trying bold layout directions and restore any previous version with one click. Share projects via portable <span className="font-mono text-xs">.json</span> files or export crisp 1x/2x PNG and clean SVG deliverables.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* Template Gallery Preview */}
+      <section id="templates" className="border-t border-[#E6DFD3] bg-white py-16 lg:py-24">
+        <div className="max-w-[1240px] mx-auto px-6">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+            <div>
+              <p className="text-xs font-mono uppercase tracking-[0.14em] text-[#E85D4A]">
+                Curated Template Library
+              </p>
+              <h2 className="mt-2 font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#1E1C1A]">
+                Start with structured studio layouts
+              </h2>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-1 p-1 bg-[#FAF6F0] border border-[#E6DFD3] rounded-xl">
+              {(['All', 'Editorial & Print', 'Social Media', 'Branding', 'Presentations'] as TemplateCategory[]).map(
+                (cat) => (
+                  <button
+                    key={cat}
+                    type="button"
+                    onClick={() => setTemplateFilter(cat)}
+                    className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 ${
+                      templateFilter === cat
+                        ? 'bg-[#1E1C1A] text-[#FAF6F0]'
+                        : 'text-[#57524C] hover:text-[#1E1C1A]'
+                    }`}
+                  >
+                    {cat}
+                  </button>
+                )
+              )}
+            </div>
+          </div>
+
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {filteredTemplates.map((tpl) => (
+              <div
+                key={tpl.id}
+                className="group border border-[#E6DFD3] rounded-2xl overflow-hidden bg-[#FAF6F0] flex flex-col justify-between transition-colors hover:border-[#D5CCC0]"
+              >
+                <div className="aspect-[4/3] bg-[#F3EDE2] relative overflow-hidden flex items-center justify-center">
+                  {tpl.previewImageUrl ? (
+                    <img
+                      src={tpl.previewImageUrl}
+                      alt={tpl.title}
+                      referrerPolicy="no-referrer"
+                      className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-200"
+                    />
+                  ) : (
+                    <div className="w-full h-full p-6 flex flex-col justify-between bg-[#1E1C1A] text-[#FAF6F0]">
+                      <div className="flex items-center justify-between text-[11px] font-mono text-[#D5CCC0]">
+                        <span>{tpl.category}</span>
+                        <span className="tabular-nums">{tpl.width} × {tpl.height}</span>
+                      </div>
+                      <div className="flex items-center gap-3">
+                        <span
+                          className="w-10 h-10 rounded-full shrink-0"
