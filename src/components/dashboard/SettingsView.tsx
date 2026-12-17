@@ -112,3 +112,117 @@ export function SettingsView({
     showToast('Session extended by 24 hours', 'success');
   };
 
+  const handleTestExpiry = () => {
+    expireSessionNowForTesting();
+    onSessionUpdated(null);
+  };
+
+  const handleClearWorkspace = async () => {
+    setConfirmClearOpen(false);
+    await clearUserWorkspaceData(session.userId);
+    await onWorkspaceChanged();
+    showToast('All projects and workspace data cleared for this account', 'info');
+  };
+
+  const usagePercent = Math.min(
+    100,
+    Math.max(1, Math.round((storageStats.totalBytes / storageStats.quotaEstimateBytes) * 100))
+  );
+
+  return (
+    <div className="space-y-6 max-w-4xl">
+      <div>
+        <h2 className="font-display text-2xl font-bold text-[#1E1C1A]">Profile &amp; Workspace Settings</h2>
+        <p className="text-sm text-[#57524C] mt-0.5">
+          Manage your local demonstration profile, session expiry, and full workspace backup/restore.
+        </p>
+      </div>
+
+      {/* Profile Form */}
+      <form onSubmit={handleSaveProfile} className="bg-white border border-[#E6DFD3] rounded-2xl p-6 space-y-4">
+        <div className="flex items-center justify-between border-b border-[#E6DFD3] pb-4">
+          <div>
+            <h3 className="font-display text-base font-bold text-[#1E1C1A]">Account Profile</h3>
+            <p className="text-xs text-[#57524C]">Signed in locally as {session.email}</p>
+          </div>
+          <span className="text-xs font-mono text-[#756F67]">Local Demo Account</span>
+        </div>
+
+        <div className="grid sm:grid-cols-2 gap-4">
+          <div>
+            <label htmlFor="set-name" className="block text-xs font-semibold text-[#3F3B36] mb-1.5">
+              Display Name
+            </label>
+            <input
+              id="set-name"
+              type="text"
+              required
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              className="w-full px-3 py-2 text-sm bg-[#FAF6F0] border border-[#D5CCC0] rounded-lg"
+            />
+          </div>
+          <div>
+            <label htmlFor="set-role" className="block text-xs font-semibold text-[#3F3B36] mb-1.5">
+              Role / Studio Title
+            </label>
+            <input
+              id="set-role"
+              type="text"
+              value={roleTitle}
+              onChange={(e) => setRoleTitle(e.target.value)}
+              className="w-full px-3 py-2 text-sm bg-[#FAF6F0] border border-[#D5CCC0] rounded-lg"
+            />
+          </div>
+        </div>
+
+        <button
+          type="submit"
+          disabled={savingProfile}
+          className="px-4 py-2 text-xs font-semibold text-white bg-[#1E1C1A] hover:bg-[#2D2A27] rounded-lg transition-colors"
+        >
+          {savingProfile ? 'Saving...' : 'Save Profile'}
+        </button>
+      </form>
+
+      {/* Password Update */}
+      <form onSubmit={handleChangePassword} className="bg-white border border-[#E6DFD3] rounded-2xl p-6 space-y-4">
+        <h3 className="font-display text-base font-bold text-[#1E1C1A]">Change Local Password</h3>
+        <div className="grid sm:grid-cols-3 gap-4">
+          <div>
+            <label htmlFor="pw-curr" className="block text-xs font-semibold text-[#3F3B36] mb-1.5">
+              Current Password
+            </label>
+            <input
+              id="pw-curr"
+              type="password"
+              required
+              value={currentPw}
+              onChange={(e) => setCurrentPw(e.target.value)}
+              className="w-full px-3 py-2 text-sm bg-[#FAF6F0] border border-[#D5CCC0] rounded-lg"
+            />
+          </div>
+          <div>
+            <label htmlFor="pw-new" className="block text-xs font-semibold text-[#3F3B36] mb-1.5">
+              New Password
+            </label>
+            <input
+              id="pw-new"
+              type="password"
+              required
+              minLength={6}
+              value={newPw}
+              onChange={(e) => setNewPw(e.target.value)}
+              className="w-full px-3 py-2 text-sm bg-[#FAF6F0] border border-[#D5CCC0] rounded-lg"
+            />
+          </div>
+          <div>
+            <label htmlFor="pw-conf" className="block text-xs font-semibold text-[#3F3B36] mb-1.5">
+              Confirm New
+            </label>
+            <input
+              id="pw-conf"
+              type="password"
+              required
+              minLength={6}
+              value={confirmPw}
