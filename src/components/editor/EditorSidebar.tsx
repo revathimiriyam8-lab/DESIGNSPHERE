@@ -256,3 +256,132 @@ export function EditorSidebar({
                         className="aspect-square rounded-xl border border-[#E6DFD3] bg-[#FAF6F0] hover:border-[#E85D4A] hover:bg-[#FDF4F2] flex items-center justify-center p-2 transition-colors"
                       >
                         <svg viewBox="0 0 100 100" className="w-5 h-5 fill-[#1E1C1A]">
+                          <path d={icon.path} />
+                        </svg>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </>
+            )}
+
+            {activeTab === 'text' && (
+              <div className="space-y-3">
+                <p className="text-[11px] font-mono uppercase tracking-wider text-[#756F67]">
+                  Add Text Layers
+                </p>
+                <button
+                  type="button"
+                  onClick={() => onAddText('heading')}
+                  className="w-full p-3.5 text-left rounded-xl border border-[#E6DFD3] bg-[#FAF6F0] hover:border-[#E85D4A] transition-colors"
+                >
+                  <span className="font-display text-xl font-bold text-[#1E1C1A] block">
+                    Add a heading
+                  </span>
+                  <span className="text-[11px] text-[#756F67]">Bricolage Grotesque · 64px</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onAddText('subheading')}
+                  className="w-full p-3 text-left rounded-xl border border-[#E6DFD3] bg-[#FAF6F0] hover:border-[#E85D4A] transition-colors"
+                >
+                  <span className="font-display text-base font-semibold text-[#1E1C1A] block">
+                    Add a subheading
+                  </span>
+                  <span className="text-[11px] text-[#756F67]">Plus Jakarta Sans · 36px</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onAddText('body')}
+                  className="w-full p-3 text-left rounded-xl border border-[#E6DFD3] bg-[#FAF6F0] hover:border-[#E85D4A] transition-colors"
+                >
+                  <span className="text-sm text-[#3F3B36] block">
+                    Add body paragraph copy
+                  </span>
+                  <span className="text-[11px] text-[#756F67]">Plus Jakarta Sans · 22px</span>
+                </button>
+
+                <div className="pt-3 border-t border-[#E6DFD3]">
+                  <p className="text-[11px] font-mono uppercase tracking-wider text-[#756F67] mb-2">
+                    Editorial Font Pairings
+                  </p>
+                  <div className="space-y-2">
+                    <button
+                      type="button"
+                      onClick={() => onAddText('heading', 'Playfair Display')}
+                      className="w-full p-2.5 text-left rounded-lg border border-[#E6DFD3] hover:border-[#E85D4A]"
+                      style={{ fontFamily: 'Playfair Display' }}
+                    >
+                      <span className="text-base font-bold text-[#1E1C1A]">Editorial Serif Title</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onAddText('heading', 'Oswald')}
+                      className="w-full p-2.5 text-left rounded-lg border border-[#E6DFD3] hover:border-[#E85D4A]"
+                      style={{ fontFamily: 'Oswald' }}
+                    >
+                      <span className="text-base font-bold uppercase text-[#1E1C1A]">
+                        Condensed Display
+                      </span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onAddText('subheading', 'JetBrains Mono')}
+                      className="w-full p-2.5 text-left rounded-lg border border-[#E6DFD3] hover:border-[#E85D4A]"
+                      style={{ fontFamily: 'JetBrains Mono' }}
+                    >
+                      <span className="text-xs font-semibold text-[#1E1C1A]">
+                        MONO_SPEC_01
+                      </span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {activeTab === 'assets' && (
+              <div className="space-y-4">
+                <input
+                  ref={fileRef}
+                  type="file"
+                  accept="image/*"
+                  onChange={async (e) => {
+                    const file = e.target.files?.[0];
+                    if (file) await onUploadImageFile(file);
+                    if (fileRef.current) fileRef.current.value = '';
+                  }}
+                  className="hidden"
+                />
+                <button
+                  type="button"
+                  onClick={() => fileRef.current?.click()}
+                  className="w-full py-2.5 px-3 text-xs font-semibold text-white bg-[#E85D4A] hover:bg-[#D14836] rounded-xl flex items-center justify-center gap-2 transition-colors"
+                >
+                  <Upload className="w-4 h-4" />
+                  Upload Image from Disk
+                </button>
+
+                <div>
+                  <p className="text-[11px] font-mono uppercase tracking-wider text-[#756F67] mb-2">
+                    Click to Place on Canvas
+                  </p>
+                  <div className="grid grid-cols-2 gap-2">
+                    {allAssets.map((asset) => (
+                      <button
+                        key={asset.id}
+                        type="button"
+                        onClick={() => onInsertImageUrl(asset.dataUrl, asset.name)}
+                        className="group rounded-xl border border-[#E6DFD3] overflow-hidden bg-[#FAF6F0] hover:border-[#E85D4A] text-left"
+                      >
+                        <div className="aspect-[4/3] overflow-hidden">
+                          <img
+                            src={asset.dataUrl}
+                            alt={asset.name}
+                            referrerPolicy="no-referrer"
+                            className="w-full h-full object-cover group-hover:scale-105 transition-transform"
+                          />
+                        </div>
+                        <p className="px-2 py-1.5 text-[11px] font-medium text-[#3F3B36] truncate">
+                          {asset.name}
+                        </p>
+                      </button>
