@@ -228,3 +228,233 @@ export function EditorPage({
     let grayscale = false;
     let sepia = false;
     let brightness = 0;
+    if (isImage) {
+      for (const f of active.filters || []) {
+        if (f.type === 'Grayscale') grayscale = true;
+        if (f.type === 'Sepia') sepia = true;
+        if (f.type === 'Brightness' && 'brightness' in f) {
+          brightness = Number((f as { brightness?: number }).brightness || 0);
+        }
+      }
+    }
+
+    setSelectedState({
+      count: isMulti ? active.getObjects().length : 1,
+      isMulti,
+      isGroup,
+      isText,
+      isImage,
+      isRect,
+      locked: Boolean(rec.locked),
+      name: rec.name || active.type || 'Layer',
+      left: active.left || 0,
+      top: active.top || 0,
+      width: active.getScaledWidth(),
+      height: active.getScaledHeight(),
+      angle: active.angle || 0,
+      opacity: active.opacity ?? 1,
+      fillType,
+      fillColor,
+      gradientStart: '#E85D4A',
+      gradientEnd: '#1E1C1A',
+      gradientAngle: 135,
+      stroke: typeof active.stroke === 'string' ? active.stroke : '#1E1C1A',
+      strokeWidth: active.strokeWidth || 0,
+      rx: isRect ? active.rx || 0 : 0,
+      hasShadow: Boolean(active.shadow),
+      shadowBlur:
+        active.shadow && typeof active.shadow === 'object' && 'blur' in active.shadow
+          ? Number((active.shadow as { blur?: number }).blur || 18)
+          : 18,
+      fontFamily: isText ? active.fontFamily || 'Plus Jakarta Sans' : 'Plus Jakarta Sans',
+      fontSize: isText ? active.fontSize || 32 : 32,
+      fontWeight: isText ? String(active.fontWeight || '400') : '400',
+      fontStyle: isText ? active.fontStyle || 'normal' : 'normal',
+      underline: isText ? Boolean(active.underline) : false,
+      textAlign: isText ? active.textAlign || 'left' : 'left',
+      lineHeight: isText ? active.lineHeight || 1.2 : 1.2,
+      charSpacing: isText ? active.charSpacing || 0 : 0,
+      grayscale,
+      sepia,
+      brightness,
+    });
+  }, []);
+
+  const persistProjectState = useCallback(async (generateThumb = true) => {
+    const canvas = fabricRef.current;
+    const current = projectRef.current;
+    if (!canvas || !current) return;
+
+    const abId = current.activeArtboardId;
+    const json = serializeCanvasSafely(canvas);
+
+    let thumb = current.thumbnailDataUrl;
+    if (generateThumb) {
+      try {
+        thumb = canvas.toDataURL({
+          format: 'jpeg',
+          quality: 0.72,
+          multiplier: Math.min(0.4, 420 / Math.max(canvas.getWidth(), canvas.getHeight())),
+        });
+      } catch {
+        // Ignore cross-origin taint if any
+      }
+    }
+
+    const updated: DesignProject = {
+      ...current,
+      updatedAt: Date.now(),
+      thumbnailDataUrl: thumb,
+      artboards: current.artboards.map((ab) =>
+        ab.id === abId ? { ...ab, fabricJson: json } : ab
+      ),
+    };
+    projectRef.current = updated;
+    setProject(updated);
+    await putInStore('projects', updated);
+    setLastSavedAt(updated.updatedAt);
+  }, []);
+
+  const scheduleSave = useCallback(() => {
+    if (saveTimerRef.current) window.clearTimeout(saveTimerRef.current);
+    saveTimerRef.current = window.setTimeout(() => {
+      persistProjectState(true);
+    }, 650);
+  }, [persistProjectState]);
+
+  const pushHistory = useCallback(() => {
+    if (isRestoringRef.current) return;
+    const canvas = fabricRef.current;
+    if (!canvas) return;
+    const snapshot = JSON.stringify(serializeCanvasSafely(canvas));
+    const h = historyRef.current;
+    if (h.stack[h.index] === snapshot) return;
+    const nextStack = h.stack.slice(0, h.index + 1);
+    nextStack.push(snapshot);
+    if (nextStack.length > 40) nextStack.shift();
+    historyRef.current = { stack: nextStack, index: nextStack.length - 1 };
+    setHistoryTick((t) => t + 1);
+    scheduleSave();
+  }, [scheduleSave]);
+
+  // Initialize Fabric Canvas when project & activeArtboard load or switch
+  useEffect(() => {
+    if (!activeArtboard || !canvasElRef.current) return;
+
+    const existing = fabricRef.current;
+    if (existing) {
+      existing.dispose();
+      fabricRef.current = null;
+    }
+
+    const canvas = new Canvas(canvasElRef.current, {
+      width: activeArtboard.width,
+      height: activeArtboard.height,
+      preserveObjectStacking: true,
+      selection: true,
+    });
+    fabricRef.current = canvas;
+
+    isRestoringRef.current = true;
+    applyArtboardBackground(canvas, activeArtboard.background);
+
+    canvas.loadFromJSON(activeArtboard.fabricJson).then(() => {
+      canvas.getObjects().forEach((obj, idx) => {
+        ensureObjectId(obj, `Layer ${idx + 1}`);
+        styleObjectControls(obj);
+        const locked = Boolean((obj as FabricObject & { locked?: boolean }).locked);
+        if (locked) {
+          obj.set({ selectable: false, evented: false });
+        }
+      });
+      applyArtboardBackground(canvas, activeArtboard.background);
+      canvas.requestRenderAll();
+      isRestoringRef.current = false;
+
+      const initialSnap = JSON.stringify(serializeCanvasSafely(canvas));
+      historyRef.current = { stack: [initialSnap], index: 0 };
+      setHistoryTick((t) => t + 1);
+      syncLayersAndSelection();
+      fitArtboardToViewport(activeArtboard.width, activeArtboard.height);
+    });
+
+    canvas.on('object:moving', (e) => {
+      if (!snapRef.current || !e.target) {
+        guidesRef.current = [];
+        return;
+      }
+      if ((e.target as FabricObject & { data?: string }).data === '__crop_frame__') return;
+      guidesRef.current = computeSnapping(e.target, canvas);
+    });
+
+    canvas.on('object:modified', () => {
+      guidesRef.current = [];
+      syncLayersAndSelection();
+      pushHistory();
+    });
+
+    canvas.on('object:added', (e) => {
+      if ((e.target as FabricObject & { data?: string }).data === '__crop_frame__') return;
+      syncLayersAndSelection();
+      if (!isRestoringRef.current) pushHistory();
+    });
+
+    canvas.on('object:removed', (e) => {
+      if ((e.target as FabricObject & { data?: string }).data === '__crop_frame__') return;
+      syncLayersAndSelection();
+      if (!isRestoringRef.current) pushHistory();
+    });
+
+    canvas.on('selection:created', syncLayersAndSelection);
+    canvas.on('selection:updated', syncLayersAndSelection);
+    canvas.on('selection:cleared', syncLayersAndSelection);
+
+    canvas.on('mouse:up', () => {
+      if (guidesRef.current.length > 0) {
+        guidesRef.current = [];
+        canvas.requestRenderAll();
+      }
+    });
+
+    canvas.on('after:render', () => {
+      if (guidesRef.current.length === 0) return;
+      const ctx = canvas.getContext();
+      ctx.save();
+      ctx.strokeStyle = '#E85D4A';
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([5, 4]);
+      for (const g of guidesRef.current) {
+        ctx.beginPath();
+        if (g.orientation === 'v') {
+          ctx.moveTo(g.position, 0);
+          ctx.lineTo(g.position, canvas.getHeight());
+        } else {
+          ctx.moveTo(0, g.position);
+          ctx.lineTo(canvas.getWidth(), g.position);
+        }
+        ctx.stroke();
+      }
+      ctx.restore();
+    });
+
+    return () => {
+      if (saveTimerRef.current) window.clearTimeout(saveTimerRef.current);
+      canvas.dispose();
+      fabricRef.current = null;
+    };
+  }, [activeArtboard?.id]);
+
+  // Undo / Redo
+  const handleUndo = useCallback(async () => {
+    const canvas = fabricRef.current;
+    const h = historyRef.current;
+    if (!canvas || h.index <= 0) return;
+    const nextIdx = h.index - 1;
+    const json = JSON.parse(h.stack[nextIdx]);
+    isRestoringRef.current = true;
+    await canvas.loadFromJSON(json);
+    canvas.getObjects().forEach((o) => styleObjectControls(o));
+    if (activeArtboard) applyArtboardBackground(canvas, activeArtboard.background);
+    canvas.requestRenderAll();
+    isRestoringRef.current = false;
+    historyRef.current.index = nextIdx;
