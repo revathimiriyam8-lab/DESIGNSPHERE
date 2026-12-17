@@ -788,3 +788,135 @@ export function PropertiesPanel({
                           gradAngle
                         );
                       }}
+                      className="w-full h-8 rounded border border-[#D5CCC0] cursor-pointer"
+                    />
+                    <input
+                      type="color"
+                      value={gradEnd}
+                      onChange={(e) => {
+                        setGradEnd(e.target.value);
+                        onUpdateFillGradient(
+                          selected.fillType === 'radial' ? 'radial' : 'linear',
+                          gradStart,
+                          e.target.value,
+                          gradAngle
+                        );
+                      }}
+                      className="w-full h-8 rounded border border-[#D5CCC0] cursor-pointer"
+                    />
+                  </div>
+                  {selected.fillType === 'linear' && (
+                    <input
+                      type="range"
+                      min={0}
+                      max={360}
+                      value={gradAngle}
+                      onChange={(e) => {
+                        const a = Number(e.target.value);
+                        setGradAngle(a);
+                        onUpdateFillGradient('linear', gradStart, gradEnd, a);
+                      }}
+                      className="w-full accent-[#E85D4A]"
+                    />
+                  )}
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Stroke, Radius, Opacity, Shadow */}
+          <div className="pt-4 border-t border-[#E6DFD3] space-y-3">
+            <div>
+              <div className="flex justify-between text-[11px] text-[#57524C] mb-1">
+                <span>Opacity</span>
+                <span className="font-mono tabular-nums">{Math.round(selected.opacity * 100)}%</span>
+              </div>
+              <input
+                type="range"
+                min={0.05}
+                max={1}
+                step={0.05}
+                value={selected.opacity}
+                onChange={(e) => onUpdateObject('opacity', Number(e.target.value))}
+                className="w-full accent-[#E85D4A]"
+              />
+            </div>
+
+            <div className="grid grid-cols-2 gap-2">
+              <div>
+                <span className="block text-[10px] text-[#756F67] mb-1">Border Color</span>
+                <input
+                  type="color"
+                  value={selected.stroke || '#1E1C1A'}
+                  onChange={(e) => onUpdateObject('stroke', e.target.value)}
+                  className="w-full h-8 rounded border border-[#D5CCC0] cursor-pointer"
+                />
+              </div>
+              <div>
+                <span className="block text-[10px] text-[#756F67] mb-1">Border Width</span>
+                <input
+                  type="number"
+                  min={0}
+                  max={40}
+                  value={selected.strokeWidth}
+                  onChange={(e) => onUpdateObject('strokeWidth', Number(e.target.value))}
+                  className="w-full px-2 py-1.5 text-xs font-mono bg-[#FAF6F0] border border-[#D5CCC0] rounded tabular-nums"
+                />
+              </div>
+            </div>
+
+            {selected.isRect && (
+              <div>
+                <div className="flex justify-between text-[11px] text-[#57524C] mb-1">
+                  <span>Corner Radius</span>
+                  <span className="font-mono tabular-nums">{Math.round(selected.rx)}px</span>
+                </div>
+                <input
+                  type="range"
+                  min={0}
+                  max={160}
+                  value={selected.rx}
+                  onChange={(e) => onUpdateObject('cornerRadius', Number(e.target.value))}
+                  className="w-full accent-[#E85D4A]"
+                />
+              </div>
+            )}
+
+            <label className="flex items-center justify-between text-xs font-medium text-[#3F3B36] cursor-pointer">
+              <span>Drop Shadow</span>
+              <input
+                type="checkbox"
+                checked={selected.hasShadow}
+                onChange={(e) => onToggleShadow(e.target.checked, selected.shadowBlur || 18)}
+                className="accent-[#E85D4A]"
+              />
+            </label>
+          </div>
+
+          {/* Layer Ordering */}
+          <div className="pt-4 border-t border-[#E6DFD3]">
+            <span className="block text-[11px] font-semibold text-[#57524C] mb-2">Layer Order</span>
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={() => onArrange('front')}
+                className="py-1.5 px-2 text-xs font-medium bg-[#FAF6F0] hover:bg-[#F3EDE2] border border-[#E6DFD3] rounded-lg flex items-center justify-center gap-1"
+              >
+                <ArrowUpToLine className="w-3.5 h-3.5" />
+                Bring Front
+              </button>
+              <button
+                type="button"
+                onClick={() => onArrange('back')}
+                className="py-1.5 px-2 text-xs font-medium bg-[#FAF6F0] hover:bg-[#F3EDE2] border border-[#E6DFD3] rounded-lg flex items-center justify-center gap-1"
+              >
+                <ArrowDownToLine className="w-3.5 h-3.5" />
+                Send Back
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </aside>
+  );
+}
