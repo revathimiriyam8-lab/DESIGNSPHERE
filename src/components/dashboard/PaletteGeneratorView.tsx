@@ -256,3 +256,132 @@ export function PaletteGeneratorView({
       <div className="grid grid-cols-1 sm:grid-cols-5 gap-3">
         {swatches.map((swatch, idx) => {
           const isLight = relativeLuminance(swatch.hex) > 0.45;
+          return (
+            <div
+              key={idx}
+              className="rounded-2xl border border-[#E6DFD3] overflow-hidden flex flex-col justify-between min-h-[210px] p-4 transition-colors"
+              style={{
+                backgroundColor: swatch.hex,
+                color: isLight ? '#1E1C1A' : '#FAF6F0',
+              }}
+            >
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] font-mono opacity-75">0{idx + 1}</span>
+                <button
+                  type="button"
+                  onClick={() => toggleLock(idx)}
+                  aria-label={swatch.locked ? 'Unlock swatch' : 'Lock swatch'}
+                  className="p-1.5 rounded-lg bg-black/10 hover:bg-black/20 transition-colors"
+                >
+                  {swatch.locked ? <Lock className="w-3.5 h-3.5" /> : <Unlock className="w-3.5 h-3.5" />}
+                </button>
+              </div>
+
+              <div className="flex items-end justify-between gap-2">
+                <div>
+                  <p className="font-mono text-base font-semibold tracking-tight">{swatch.hex}</p>
+                  <p className="text-[11px] opacity-75">{swatch.locked ? 'Locked' : 'Unlocked'}</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => copyHex(swatch.hex)}
+                  aria-label={`Copy ${swatch.hex}`}
+                  className="p-1.5 rounded-lg bg-black/10 hover:bg-black/20 transition-colors"
+                >
+                  <Copy className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      <div className="grid lg:grid-cols-12 gap-6">
+        <div className="lg:col-span-7 bg-white border border-[#E6DFD3] rounded-2xl p-6 space-y-4">
+          <div className="flex items-center justify-between">
+            <h3 className="font-display text-base font-bold text-[#1E1C1A]">
+              WCAG Contrast Preview
+            </h3>
+            <span className="font-mono text-sm font-semibold text-[#1E1C1A] tabular-nums">
+              {ratio.toFixed(2)} : 1 · {ratio >= 4.5 ? 'AA Pass' : ratio >= 3 ? 'AA Large' : 'Low Contrast'}
+            </span>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="block text-xs font-semibold text-[#57524C] mb-1">Text Swatch</label>
+              <select
+                value={fgIdx}
+                onChange={(e) => setFgIdx(Number(e.target.value))}
+                className="w-full px-3 py-2 text-xs font-mono bg-[#FAF6F0] border border-[#D5CCC0] rounded-lg"
+              >
+                {swatches.map((s, i) => (
+                  <option key={i} value={i}>
+                    0{i + 1} · {s.hex}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-[#57524C] mb-1">Background Swatch</label>
+              <select
+                value={bgIdx}
+                onChange={(e) => setBgIdx(Number(e.target.value))}
+                className="w-full px-3 py-2 text-xs font-mono bg-[#FAF6F0] border border-[#D5CCC0] rounded-lg"
+              >
+                {swatches.map((s, i) => (
+                  <option key={i} value={i}>
+                    0{i + 1} · {s.hex}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          <div
+            className="p-5 rounded-xl border border-black/10"
+            style={{
+              backgroundColor: swatches[bgIdx]?.hex,
+              color: swatches[fgIdx]?.hex,
+            }}
+          >
+            <p className="font-display text-xl font-bold">Studio Typography Specimen</p>
+            <p className="mt-1 text-sm opacity-90">
+              Legible contrast ensures campaign cards and editorial headers stay readable at every size.
+            </p>
+          </div>
+        </div>
+
+        <div className="lg:col-span-5 bg-white border border-[#E6DFD3] rounded-2xl p-6 flex flex-col justify-between gap-4">
+          <div>
+            <h3 className="font-display text-base font-bold text-[#1E1C1A]">Save to Brand Kit</h3>
+            <p className="text-xs text-[#57524C] mt-1">
+              Store these 5 swatches so they appear in the editor’s Brand sidebar.
+            </p>
+            <div className="mt-4">
+              <label htmlFor="pg-kit-name" className="block text-xs font-semibold text-[#3F3B36] mb-1.5">
+                Brand Kit Title
+              </label>
+              <input
+                id="pg-kit-name"
+                type="text"
+                value={kitName}
+                onChange={(e) => setKitName(e.target.value)}
+                className="w-full px-3 py-2 text-sm bg-[#FAF6F0] border border-[#D5CCC0] rounded-lg"
+              />
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={saveKit}
+            className="w-full py-2.5 px-4 text-xs font-semibold text-white bg-[#1E1C1A] hover:bg-[#2D2A27] rounded-lg flex items-center justify-center gap-2"
+          >
+            <Save className="w-4 h-4" />
+            Save Palette as Brand Kit
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
