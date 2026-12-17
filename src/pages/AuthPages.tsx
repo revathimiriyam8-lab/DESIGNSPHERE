@@ -108,3 +108,113 @@ export function AuthPages({
       if (!res.exists) {
         setError('No local account found for that email address in this browser.');
       } else {
+        setResetAccountName(res.name || '');
+        setResetStep('new-password');
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not verify email.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleCompleteReset = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    if (password !== confirmPassword) {
+      setError('Passwords do not match.');
+      return;
+    }
+    setLoading(true);
+    try {
+      await resetLocalPassword(email, password);
+      setResetStep('done');
+      showToast('Password updated locally. You can now sign in.', 'success');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to reset password.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-[#FAF6F0] text-[#1E1C1A] flex flex-col">
+      <header className="px-6 py-4 border-b border-[#E6DFD3] bg-[#FAF6F0] flex items-center justify-between">
+        <button
+          type="button"
+          onClick={() => onNavigate('#/')}
+          className="inline-flex items-center gap-2 text-sm font-medium text-[#57524C] hover:text-[#1E1C1A] transition-colors"
+        >
+          <ArrowLeft className="w-4 h-4" />
+          Back to DesignSphere
+        </button>
+        <span className="font-display text-lg font-bold text-[#1E1C1A]">DesignSphere</span>
+      </header>
+
+      <main className="flex-1 flex items-center justify-center p-6">
+        <div className="w-full max-w-[440px]">
+          {/* Local Demonstration Notice */}
+          <div className="mb-5 p-3.5 rounded-xl bg-[#F3EDE2] border border-[#E6DFD3] flex items-start gap-2.5 text-xs text-[#3F3B36]">
+            <Info className="w-4 h-4 text-[#E85D4A] shrink-0 mt-0.5" />
+            <div>
+              <span className="font-semibold text-[#1E1C1A]">Local Demonstration Authentication:</span>{' '}
+              Credentials are salted &amp; SHA-256 hashed locally. Each user has a separated workspace stored in browser IndexedDB.
+            </div>
+          </div>
+
+          {reason === 'expired' && (
+            <div className="mb-4 p-3 rounded-xl bg-[#FCE9E6] border border-[#E85D4A]/40 text-xs text-[#B33828] font-medium">
+              Your local session expired. Please sign in again to continue editing.
+            </div>
+          )}
+
+          {reason === 'protected' && (
+            <div className="mb-4 p-3 rounded-xl bg-[#FCE9E6] border border-[#E85D4A]/40 text-xs text-[#B33828] font-medium">
+              Sign in or launch the demo account to access your workspace and canvas editor.
+            </div>
+          )}
+
+          <div className="bg-white border border-[#E6DFD3] rounded-2xl p-6 sm:p-8 shadow-sm">
+            {mode === 'login' && (
+              <>
+                <h1 className="font-display text-2xl font-bold text-[#1E1C1A]">
+                  Sign in to your workspace
+                </h1>
+                <p className="mt-1.5 text-sm text-[#57524C]">
+                  Access your saved artboards, brand kits, and asset library.
+                </p>
+
+                {error && (
+                  <div role="alert" className="mt-4 p-3 rounded-lg bg-[#FCE9E6] border border-[#E85D4A]/30 text-xs text-[#B33828] font-medium">
+                    {error}
+                  </div>
+                )}
+
+                <form onSubmit={handleLogin} className="mt-5 space-y-4">
+                  <div>
+                    <label htmlFor="login-email" className="block text-xs font-semibold text-[#3F3B36] mb-1.5">
+                      Email Address
+                    </label>
+                    <input
+                      id="login-email"
+                      type="email"
+                      required
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="you@studio.com"
+                      className="w-full px-3.5 py-2.5 text-sm bg-[#FAF6F0] border border-[#D5CCC0] rounded-lg text-[#1E1C1A]"
+                    />
+                  </div>
+
+                  <div>
+                    <div className="flex items-center justify-between mb-1.5">
+                      <label htmlFor="login-password" className="text-xs font-semibold text-[#3F3B36]">
+                        Password
+                      </label>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setError(null);
+                          setResetStep('email');
+                          onNavigate('#/forgot-password');
+                        }}
