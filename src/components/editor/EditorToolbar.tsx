@@ -209,3 +209,109 @@ export function EditorToolbar({
           >
             <Maximize2 className="w-3.5 h-3.5" />
           </button>
+        </div>
+      </div>
+
+      {/* Right: Save, Snapshot, Shortcuts & Export */}
+      <div className="flex items-center gap-1.5 shrink-0">
+        <button
+          type="button"
+          onClick={onSaveNow}
+          title="Save Project (Ctrl+S)"
+          className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-[#FAF6F0] bg-[#2D2A27] hover:bg-[#3F3B36] rounded-lg transition-colors whitespace-nowrap"
+        >
+          <Save className="w-3.5 h-3.5" />
+          <span className="hidden lg:inline">Save</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={onCreateSnapshot}
+          title="Create Version Snapshot"
+          className="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-[#FAF6F0] bg-[#2D2A27] hover:bg-[#3F3B36] rounded-lg transition-colors whitespace-nowrap"
+        >
+          <BookmarkPlus className="w-3.5 h-3.5" />
+          <span className="hidden lg:inline">Snapshot</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={onOpenShortcuts}
+          title="Keyboard Shortcuts (?)"
+          aria-label="Keyboard shortcuts"
+          className="p-1.5 text-[#D5CCC0] hover:text-white hover:bg-[#2D2A27] rounded-lg"
+        >
+          <HelpCircle className="w-4 h-4" />
+        </button>
+
+        <div className="relative">
+          <button
+            type="button"
+            onClick={() => setExportOpen((v) => !v)}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-[#E85D4A] hover:bg-[#D14836] rounded-lg transition-colors whitespace-nowrap"
+          >
+            <Download className="w-3.5 h-3.5" />
+            Export
+            <ChevronDown className="w-3.5 h-3.5" />
+          </button>
+
+          {exportOpen && (
+            <>
+              <div
+                className="fixed inset-0 z-40"
+                onClick={() => setExportOpen(false)}
+              />
+              <div className="absolute right-0 mt-2 w-52 bg-white text-[#1E1C1A] border border-[#E6DFD3] rounded-xl shadow-xl py-1.5 z-50">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setExportOpen(false);
+                    onExportPng(1);
+                  }}
+                  className="w-full px-4 py-2 text-left text-xs font-medium hover:bg-[#FAF6F0] flex items-center justify-between"
+                >
+                  <span>Export PNG (1×)</span>
+                  <span className="font-mono text-[10px] text-[#756F67]">Raster</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setExportOpen(false);
+                    onExportPng(2);
+                  }}
+                  className="w-full px-4 py-2 text-left text-xs font-medium hover:bg-[#FAF6F0] flex items-center justify-between"
+                >
+                  <span>Export PNG (2× Hi-Res)</span>
+                  <span className="font-mono text-[10px] text-[#756F67]">Retina</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setExportOpen(false);
+                    onExportSvg();
+                  }}
+                  className="w-full px-4 py-2 text-left text-xs font-medium hover:bg-[#FAF6F0] flex items-center justify-between"
+                >
+                  <span>Export SVG</span>
+                  <span className="font-mono text-[10px] text-[#756F67]">Vector</span>
+                </button>
+                <div className="my-1 border-t border-[#E6DFD3]" />
+                <button
+                  type="button"
+                  onClick={() => {
+                    setExportOpen(false);
+                    onExportJson();
+                  }}
+                  className="w-full px-4 py-2 text-left text-xs font-medium hover:bg-[#FAF6F0] flex items-center justify-between"
+                >
+                  <span>Export Project JSON</span>
+                  <span className="font-mono text-[10px] text-[#756F67]">Editable</span>
+                </button>
+              </div>
+            </>
+          )}
+        </div>
+      </div>
+    </header>
+  );
+}
