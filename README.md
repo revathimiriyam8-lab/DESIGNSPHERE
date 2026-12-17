@@ -1,20 +1,86 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
-</div>
+# DesignSphere — Creative Design Workspace
 
-# Run and deploy your AI Studio app
+DesignSphere is a browser-based creative design platform that provides a complete workspace for creating, editing, organizing, and exporting digital designs. It brings essential graphic design tools into one application, featuring an interactive canvas, layer management, typography controls, color systems, templates, and asset management.
 
-This contains everything you need to run your app locally.
+## Features
 
-View your app in AI Studio: https://ai.studio/apps/81e62181-df10-49c7-8426-da6335a257d7
+### Dashboard
+- Personalized design dashboard
+- Recent projects and saved designs
+- Project folders and favorites
+- Template gallery
+- Design search and filtering
 
-## Run Locally
+### Creative Design Editor
+- Interactive design canvas
+- Multiple artboards
+- Text and typography editing
+- Shape and drawing tools
+- Image upload and cropping
+- Drag-and-drop positioning
+- Resize, rotate, duplicate, and delete
+- Layer management and grouping
+- Alignment and snapping tools
+- Zoom and canvas navigation
 
-**Prerequisites:**  Node.js
+### Design Tools
+- Color picker and gradient editor
+- Border and opacity controls
+- Typography customization
+- Brand kit management
+- Reusable design assets
+- Template customization
+- Undo and redo
+- Keyboard shortcuts
 
+### Export and Project Management
+- PNG export
+- SVG export
+- JSON project export
+- Import saved projects
+- Project duplication
+- Design history and version snapshots
 
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+## Authentication
+- User registration and login
+- Protected application routes
+- Session management
+- Logout functionality
+- User profile and preferences
+
+Authentication is implemented locally for demonstration purposes and is not intended for production multi-user security.
+
+## Technology Stack
+- React
+- TypeScript
+- Vite
+- Tailwind CSS
+- Fabric.js or Konva.js
+- IndexedDB
+- LocalStorage
+
+## Storage
+Design projects and assets are stored locally using browser storage. No external database or cloud storage is required.
+
+## Installation
+
+```bash
+git clone <repository-url>
+cd designsphere
+npm install
+npm run dev
+```
+
+## Build
+
+```bash
+npm run build
+```
+
+## Project Goal
+
+To create a complete browser-based graphic design environment with practical editing capabilities and a professional creative workspace.
+
+## License
+
+This project is developed for educational and portfolio purposes.
