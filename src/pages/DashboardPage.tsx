@@ -831,3 +831,170 @@ export function DashboardPage({
                                 className="p-1.5 rounded text-[#57524C] hover:text-[#B33828] hover:bg-[#FCE9E6]"
                               >
                                 <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              ) : (
+                <div className="bg-white border border-[#E6DFD3] rounded-2xl overflow-hidden">
+                  <table className="w-full text-left border-collapse">
+                    <thead>
+                      <tr className="border-b border-[#E6DFD3] text-[11px] font-mono uppercase text-[#756F67] bg-[#FAF6F0]">
+                        <th className="py-3 px-4">Title</th>
+                        <th className="py-3 px-4 hidden sm:table-cell">Artboards</th>
+                        <th className="py-3 px-4 hidden md:table-cell">Updated</th>
+                        <th className="py-3 px-4 text-right">Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {filteredProjects.map((project) => (
+                        <tr
+                          key={project.id}
+                          className="border-b last:border-b-0 border-[#E6DFD3] hover:bg-[#FAF6F0]/60"
+                        >
+                          <td className="py-3 px-4">
+                            <button
+                              type="button"
+                              onClick={() => onOpenEditor(project.id)}
+                              className="font-semibold text-sm text-[#1E1C1A] hover:text-[#E85D4A]"
+                            >
+                              {project.title}
+                            </button>
+                          </td>
+                          <td className="py-3 px-4 hidden sm:table-cell text-xs font-mono text-[#57524C] tabular-nums">
+                            {project.artboards.length}
+                          </td>
+                          <td className="py-3 px-4 hidden md:table-cell text-xs text-[#57524C] tabular-nums">
+                            {new Date(project.updatedAt).toLocaleString()}
+                          </td>
+                          <td className="py-3 px-4 text-right">
+                            <div className="inline-flex items-center gap-1">
+                              <button
+                                type="button"
+                                onClick={() => onOpenEditor(project.id)}
+                                className="px-2.5 py-1 text-xs font-semibold text-[#1E1C1A] bg-[#FAF6F0] border border-[#D5CCC0] rounded-md mr-1"
+                              >
+                                Edit
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => duplicateProject(project)}
+                                className="p-1.5 text-[#57524C] hover:text-[#1E1C1A]"
+                              >
+                                <Copy className="w-3.5 h-3.5" />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => exportProjectJson(project)}
+                                className="p-1.5 text-[#57524C] hover:text-[#1E1C1A]"
+                              >
+                                <Download className="w-3.5 h-3.5" />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setDeleteTarget(project)}
+                                className="p-1.5 text-[#57524C] hover:text-[#B33828]"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
+          ) : activeTab === 'templates' ? (
+            <TemplatesView onUseTemplate={createFromTemplate} />
+          ) : activeTab === 'brand-kit' ? (
+            <BrandKitView
+              ownerId={session.userId}
+              brandKits={brandKits}
+              onSaveKit={async (kit) => {
+                await putInStore('brandKits', kit);
+                await loadWorkspace();
+              }}
+              onDeleteKit={async (id) => {
+                await deleteFromStore('brandKits', id);
+                await loadWorkspace();
+              }}
+            />
+          ) : activeTab === 'palettes' ? (
+            <PaletteGeneratorView
+              ownerId={session.userId}
+              onSaveAsBrandKit={async (kit) => {
+                await putInStore('brandKits', kit);
+                await loadWorkspace();
+              }}
+            />
+          ) : activeTab === 'assets' ? (
+            <AssetLibraryView
+              ownerId={session.userId}
+              userAssets={assets}
+              onUploadAsset={async (asset) => {
+                await putInStore('assets', asset);
+                await loadWorkspace();
+              }}
+              onDeleteAsset={async (id) => {
+                await deleteFromStore('assets', id);
+                await loadWorkspace();
+              }}
+              onCreateDesignFromAsset={createFromAsset}
+            />
+          ) : (
+            <SettingsView
+              session={session}
+              storageStats={storageStats}
+              onSessionUpdated={onSessionUpdated}
+              onWorkspaceChanged={loadWorkspace}
+            />
+          )}
+        </main>
+      </div>
+
+      {/* New Design Modal */}
+      {newDesignOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#151311]/55 backdrop-blur-[2px] p-4"
+          role="dialog"
+          aria-modal="true"
+        >
+          <div className="bg-white border border-[#E6DFD3] rounded-2xl max-w-lg w-full p-6 shadow-xl">
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="font-display text-xl font-bold text-[#1E1C1A]">Create New Design</h2>
+              <button
+                type="button"
+                onClick={() => setNewDesignOpen(false)}
+                className="p-1 text-[#756F67] hover:text-[#1E1C1A]"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <form onSubmit={createBlankDesign} className="space-y-4">
+              <div>
+                <label htmlFor="nd-title" className="block text-xs font-semibold text-[#3F3B36] mb-1">
+                  Project Title
+                </label>
+                <input
+                  id="nd-title"
+                  type="text"
+                  required
+                  value={newTitle}
+                  onChange={(e) => setNewTitle(e.target.value)}
+                  className="w-full px-3 py-2 text-sm bg-[#FAF6F0] border border-[#D5CCC0] rounded-lg"
+                />
+              </div>
+
+              <div>
+                <span className="block text-xs font-semibold text-[#3F3B36] mb-1.5">Format Presets</span>
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                  {CANVAS_SIZE_PRESETS.map((preset) => (
+                    <button
+                      key={preset.id}
