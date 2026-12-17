@@ -524,3 +524,135 @@ export function PropertiesPanel({
                 {STUDIO_FONTS.map((f) => (
                   <option key={f.value} value={f.value}>
                     {f.label}
+                  </option>
+                ))}
+              </select>
+
+              <div className="grid grid-cols-2 gap-2">
+                <label className="block">
+                  <span className="text-[10px] text-[#756F67]">Size</span>
+                  <input
+                    type="number"
+                    min={8}
+                    max={400}
+                    value={Math.round(selected.fontSize)}
+                    onChange={(e) => onUpdateObject('fontSize', Number(e.target.value))}
+                    className="w-full px-2 py-1 text-xs font-mono bg-[#FAF6F0] border border-[#D5CCC0] rounded tabular-nums"
+                  />
+                </label>
+                <label className="block">
+                  <span className="text-[10px] text-[#756F67]">Line Height</span>
+                  <input
+                    type="number"
+                    step={0.05}
+                    min={0.7}
+                    max={3}
+                    value={Number(selected.lineHeight.toFixed(2))}
+                    onChange={(e) => onUpdateObject('lineHeight', Number(e.target.value))}
+                    className="w-full px-2 py-1 text-xs font-mono bg-[#FAF6F0] border border-[#D5CCC0] rounded tabular-nums"
+                  />
+                </label>
+              </div>
+
+              <div className="flex items-center justify-between gap-1">
+                <div className="flex items-center gap-1">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onUpdateObject(
+                        'fontWeight',
+                        selected.fontWeight === '700' || selected.fontWeight === 'bold' ? '400' : '700'
+                      )
+                    }
+                    className={`p-1.5 rounded border ${
+                      selected.fontWeight === '700' || selected.fontWeight === 'bold'
+                        ? 'bg-[#1E1C1A] text-white border-[#1E1C1A]'
+                        : 'bg-[#FAF6F0] border-[#D5CCC0]'
+                    }`}
+                  >
+                    <Bold className="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onUpdateObject('fontStyle', selected.fontStyle === 'italic' ? 'normal' : 'italic')
+                    }
+                    className={`p-1.5 rounded border ${
+                      selected.fontStyle === 'italic'
+                        ? 'bg-[#1E1C1A] text-white border-[#1E1C1A]'
+                        : 'bg-[#FAF6F0] border-[#D5CCC0]'
+                    }`}
+                  >
+                    <Italic className="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onUpdateObject('underline', !selected.underline)}
+                    className={`p-1.5 rounded border ${
+                      selected.underline
+                        ? 'bg-[#1E1C1A] text-white border-[#1E1C1A]'
+                        : 'bg-[#FAF6F0] border-[#D5CCC0]'
+                    }`}
+                  >
+                    <Underline className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+
+                <div className="flex items-center gap-0.5">
+                  {(
+                    [
+                      ['left', AlignLeft],
+                      ['center', AlignCenter],
+                      ['right', AlignRight],
+                      ['justify', AlignJustify],
+                    ] as const
+                  ).map(([align, Icon]) => (
+                    <button
+                      key={align}
+                      type="button"
+                      onClick={() => onUpdateObject('textAlign', align)}
+                      className={`p-1.5 rounded border ${
+                        selected.textAlign === align
+                          ? 'bg-[#1E1C1A] text-white border-[#1E1C1A]'
+                          : 'bg-[#FAF6F0] border-[#D5CCC0]'
+                      }`}
+                    >
+                      <Icon className="w-3.5 h-3.5" />
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <div className="flex justify-between text-[11px] text-[#57524C] mb-1">
+                  <span>Letter Spacing</span>
+                  <span className="font-mono tabular-nums">{selected.charSpacing}</span>
+                </div>
+                <input
+                  type="range"
+                  min={-80}
+                  max={400}
+                  step={10}
+                  value={selected.charSpacing}
+                  onChange={(e) => onUpdateObject('charSpacing', Number(e.target.value))}
+                  className="w-full accent-[#E85D4A]"
+                />
+              </div>
+            </div>
+          )}
+
+          {/* Image Cropping & Filters */}
+          {selected.isImage && (
+            <div className="pt-4 border-t border-[#E6DFD3] space-y-3">
+              <span className="block text-[11px] font-semibold text-[#57524C]">Image Tools</span>
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  onClick={onStartCrop}
+                  className="flex-1 py-2 px-3 text-xs font-semibold text-white bg-[#1E1C1A] hover:bg-[#2D2A27] rounded-lg flex items-center justify-center gap-1.5"
+                >
+                  <Crop className="w-3.5 h-3.5" />
+                  Crop Image
+                </button>
+                <button
+                  type="button"
