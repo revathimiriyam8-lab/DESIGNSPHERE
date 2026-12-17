@@ -393,3 +393,134 @@ export function PropertiesPanel({
                   type="button"
                   onClick={onGroup}
                   className="flex-1 py-1.5 px-3 text-xs font-semibold bg-[#1E1C1A] text-white rounded-lg flex items-center justify-center gap-1.5"
+                >
+                  <GroupIcon className="w-3.5 h-3.5" />
+                  Group (Ctrl+G)
+                </button>
+              )}
+              {selected.isGroup && (
+                <button
+                  type="button"
+                  onClick={onUngroup}
+                  className="flex-1 py-1.5 px-3 text-xs font-semibold bg-[#FAF6F0] border border-[#D5CCC0] text-[#1E1C1A] rounded-lg flex items-center justify-center gap-1.5"
+                >
+                  <Ungroup className="w-3.5 h-3.5" />
+                  Ungroup
+                </button>
+              )}
+            </div>
+          )}
+
+          {/* Alignment */}
+          <div>
+            <span className="block text-[11px] font-semibold text-[#57524C] mb-1.5">Align to Canvas</span>
+            <div className="grid grid-cols-6 gap-1">
+              {(
+                [
+                  ['left', AlignHorizontalJustifyStart, 'Align Left'],
+                  ['centerH', AlignHorizontalJustifyCenter, 'Center Horizontal'],
+                  ['right', AlignHorizontalJustifyEnd, 'Align Right'],
+                  ['top', AlignVerticalJustifyStart, 'Align Top'],
+                  ['centerV', AlignVerticalJustifyCenter, 'Center Vertical'],
+                  ['bottom', AlignVerticalJustifyEnd, 'Align Bottom'],
+                ] as const
+              ).map(([dir, Icon, label]) => (
+                <button
+                  key={dir}
+                  type="button"
+                  onClick={() => onAlign(dir)}
+                  title={label}
+                  aria-label={label}
+                  className="p-1.5 rounded-lg bg-[#FAF6F0] hover:bg-[#F3EDE2] border border-[#E6DFD3] flex items-center justify-center text-[#3F3B36]"
+                >
+                  <Icon className="w-3.5 h-3.5" />
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Transform Coordinates */}
+          <div className="space-y-2">
+            <span className="block text-[11px] font-semibold text-[#57524C]">Position &amp; Transform</span>
+            <div className="grid grid-cols-2 gap-2">
+              <label className="block">
+                <span className="text-[10px] text-[#756F67]">X</span>
+                <input
+                  type="number"
+                  value={Math.round(selected.left)}
+                  onChange={(e) => onUpdateObject('left', Number(e.target.value))}
+                  className="w-full px-2 py-1 text-xs font-mono bg-[#FAF6F0] border border-[#D5CCC0] rounded tabular-nums"
+                />
+              </label>
+              <label className="block">
+                <span className="text-[10px] text-[#756F67]">Y</span>
+                <input
+                  type="number"
+                  value={Math.round(selected.top)}
+                  onChange={(e) => onUpdateObject('top', Number(e.target.value))}
+                  className="w-full px-2 py-1 text-xs font-mono bg-[#FAF6F0] border border-[#D5CCC0] rounded tabular-nums"
+                />
+              </label>
+              <label className="block">
+                <span className="text-[10px] text-[#756F67]">W</span>
+                <input
+                  type="number"
+                  min={4}
+                  value={Math.round(selected.width)}
+                  onChange={(e) => onUpdateObject('scaledWidth', Number(e.target.value))}
+                  className="w-full px-2 py-1 text-xs font-mono bg-[#FAF6F0] border border-[#D5CCC0] rounded tabular-nums"
+                />
+              </label>
+              <label className="block">
+                <span className="text-[10px] text-[#756F67]">H</span>
+                <input
+                  type="number"
+                  min={4}
+                  value={Math.round(selected.height)}
+                  onChange={(e) => onUpdateObject('scaledHeight', Number(e.target.value))}
+                  className="w-full px-2 py-1 text-xs font-mono bg-[#FAF6F0] border border-[#D5CCC0] rounded tabular-nums"
+                />
+              </label>
+            </div>
+
+            <div className="flex items-center gap-2 pt-1">
+              <label className="flex-1 flex items-center gap-2 bg-[#FAF6F0] border border-[#D5CCC0] rounded px-2 py-1">
+                <span className="text-[10px] text-[#756F67]">Angle</span>
+                <input
+                  type="number"
+                  value={Math.round(selected.angle)}
+                  onChange={(e) => onUpdateObject('angle', Number(e.target.value))}
+                  className="w-full bg-transparent text-xs font-mono tabular-nums"
+                />
+              </label>
+              <button
+                type="button"
+                onClick={() => onFlip('x')}
+                title="Flip Horizontal"
+                className="p-1.5 rounded bg-[#FAF6F0] border border-[#D5CCC0] text-[#3F3B36] hover:bg-[#F3EDE2]"
+              >
+                <FlipHorizontal className="w-3.5 h-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={() => onFlip('y')}
+                title="Flip Vertical"
+                className="p-1.5 rounded bg-[#FAF6F0] border border-[#D5CCC0] text-[#3F3B36] hover:bg-[#F3EDE2]"
+              >
+                <FlipVertical className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          </div>
+
+          {/* Typography Controls */}
+          {selected.isText && (
+            <div className="pt-4 border-t border-[#E6DFD3] space-y-3">
+              <span className="block text-[11px] font-semibold text-[#57524C]">Typography</span>
+              <select
+                value={selected.fontFamily}
+                onChange={(e) => onUpdateObject('fontFamily', e.target.value)}
+                className="w-full px-2.5 py-1.5 text-xs bg-[#FAF6F0] border border-[#D5CCC0] rounded-lg"
+              >
+                {STUDIO_FONTS.map((f) => (
+                  <option key={f.value} value={f.value}>
+                    {f.label}
