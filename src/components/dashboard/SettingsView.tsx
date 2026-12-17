@@ -226,3 +226,118 @@ export function SettingsView({
               required
               minLength={6}
               value={confirmPw}
+              onChange={(e) => setConfirmPw(e.target.value)}
+              className="w-full px-3 py-2 text-sm bg-[#FAF6F0] border border-[#D5CCC0] rounded-lg"
+            />
+          </div>
+        </div>
+        <button
+          type="submit"
+          disabled={savingPw}
+          className="px-4 py-2 text-xs font-semibold text-[#1E1C1A] bg-[#FAF6F0] hover:bg-[#F3EDE2] border border-[#D5CCC0] rounded-lg"
+        >
+          {savingPw ? 'Updating...' : 'Update Password'}
+        </button>
+      </form>
+
+      {/* Session & Storage */}
+      <div className="grid md:grid-cols-2 gap-6">
+        <div className="bg-white border border-[#E6DFD3] rounded-2xl p-6 space-y-4">
+          <h3 className="font-display text-base font-bold text-[#1E1C1A]">Session &amp; Security</h3>
+          <p className="text-xs text-[#57524C] leading-relaxed">
+            Sessions expire automatically after 24 hours. Current expiry:{' '}
+            <span className="font-mono text-[#1E1C1A]">
+              {new Date(session.expiresAt).toLocaleString()}
+            </span>
+          </p>
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={handleExtendSession}
+              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-[#1E1C1A] bg-[#FAF6F0] hover:bg-[#F3EDE2] border border-[#D5CCC0] rounded-lg"
+            >
+              <RefreshCw className="w-3.5 h-3.5" />
+              Refresh +24h
+            </button>
+            <button
+              type="button"
+              onClick={handleTestExpiry}
+              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-[#B33828] bg-[#FCE9E6] hover:bg-[#FCE9E6]/80 rounded-lg"
+            >
+              <ShieldAlert className="w-3.5 h-3.5" />
+              Simulate Expiry
+            </button>
+          </div>
+        </div>
+
+        <div className="bg-white border border-[#E6DFD3] rounded-2xl p-6 space-y-4">
+          <div className="flex items-center justify-between">
+            <h3 className="font-display text-base font-bold text-[#1E1C1A]">Local Storage Usage</h3>
+            <span className="font-mono text-xs text-[#57524C] tabular-nums">
+              {formatBytes(storageStats.totalBytes)}
+            </span>
+          </div>
+          <div className="w-full h-2 bg-[#F3EDE2] rounded-full overflow-hidden">
+            <div className="h-full bg-[#E85D4A]" style={{ width: `${usagePercent}%` }} />
+          </div>
+          <p className="text-xs text-[#57524C] tabular-nums">
+            {storageStats.projectsCount} designs · {storageStats.assetsCount} uploaded assets ·{' '}
+            {storageStats.snapshotsCount} snapshots · {storageStats.brandKitsCount} brand kits
+          </p>
+        </div>
+      </div>
+
+      {/* Backup & Restore */}
+      <div className="bg-white border border-[#E6DFD3] rounded-2xl p-6 space-y-4">
+        <h3 className="font-display text-base font-bold text-[#1E1C1A]">Backup, Restore &amp; Reset</h3>
+        <p className="text-xs text-[#57524C] leading-relaxed">
+          Export your entire local workspace (projects, folders, brand kits, uploaded assets, and snapshots) as a single JSON backup, or restore from an existing backup file.
+        </p>
+
+        <input
+          ref={restoreInputRef}
+          type="file"
+          accept=".json,application/json"
+          onChange={(e) => handleRestoreFile(e.target.files)}
+          className="hidden"
+        />
+
+        <div className="flex flex-wrap items-center gap-3">
+          <button
+            type="button"
+            onClick={handleExportBackup}
+            className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-white bg-[#1E1C1A] hover:bg-[#2D2A27] rounded-lg"
+          >
+            <Download className="w-3.5 h-3.5" />
+            Download Workspace Backup
+          </button>
+          <button
+            type="button"
+            onClick={() => restoreInputRef.current?.click()}
+            className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-[#1E1C1A] bg-[#FAF6F0] hover:bg-[#F3EDE2] border border-[#D5CCC0] rounded-lg"
+          >
+            <Upload className="w-3.5 h-3.5" />
+            Restore from Backup JSON
+          </button>
+          <button
+            type="button"
+            onClick={() => setConfirmClearOpen(true)}
+            className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-[#B33828] bg-[#FCE9E6] hover:bg-[#FCE9E6]/80 rounded-lg ml-auto"
+          >
+            Clear Account Workspace
+          </button>
+        </div>
+      </div>
+
+      <ConfirmModal
+        open={confirmClearOpen}
+        title="Clear all workspace data?"
+        description="This permanently removes all designs, folders, assets, brand kits, and version snapshots for your current local account. Download a backup first if you want to keep your work."
+        confirmLabel="Clear Workspace"
+        danger
+        onConfirm={handleClearWorkspace}
+        onCancel={() => setConfirmClearOpen(false)}
+      />
+    </div>
+  );
+}
