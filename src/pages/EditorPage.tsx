@@ -1379,3 +1379,234 @@ export function EditorPage({
                 y: panStartRef.current.origY + (e.clientY - panStartRef.current.y),
               });
             }}
+            onMouseUp={() => {
+              isPanningDragRef.current = false;
+            }}
+            onMouseLeave={() => {
+              isPanningDragRef.current = false;
+            }}
+            className={`flex-1 relative overflow-hidden canvas-dot-grid flex items-center justify-center ${
+              toolMode === 'pan' ? 'cursor-grab active:cursor-grabbing' : ''
+            }`}
+          >
+            <div
+              style={{
+                transform: `translate(${panOffset.x}px, ${panOffset.y}px) scale(${zoom})`,
+                transformOrigin: 'center center',
+              }}
+              className="relative shadow-2xl ring-1 ring-black/10 transition-transform duration-75"
+            >
+              <div className="absolute -top-7 left-0 flex items-center gap-2 text-[11px] font-mono text-[#57524C] whitespace-nowrap">
+                <span className="font-semibold text-[#1E1C1A]">{activeArtboard.name}</span>
+                <span>·</span>
+                <span className="tabular-nums">
+                  {activeArtboard.width} × {activeArtboard.height}px
+                </span>
+              </div>
+
+              <div className={`relative ${toolMode === 'pan' ? 'pointer-events-none' : ''}`}>
+                <canvas ref={canvasElRef} />
+                {showGrid && (
+                  <div
+                    className="absolute inset-0 pointer-events-none opacity-25"
+                    style={{
+                      backgroundImage:
+                        'linear-gradient(to right, #E85D4A 1px, transparent 1px), linear-gradient(to bottom, #E85D4A 1px, transparent 1px)',
+                      backgroundSize: '60px 60px',
+                    }}
+                  />
+                )}
+              </div>
+            </div>
+          </div>
+
+          {/* Multi-Artboard Bottom Strip */}
+          <div className="h-12 bg-[#FAF6F0] border-t border-[#E6DFD3] px-4 flex items-center justify-between gap-3 shrink-0 overflow-x-auto">
+            <div className="flex items-center gap-2">
+              {project.artboards.map((ab) => {
+                const active = ab.id === activeArtboard.id;
+                return (
+                  <div
+                    key={ab.id}
+                    className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-xs font-medium whitespace-nowrap ${
+                      active
+                        ? 'bg-[#1E1C1A] text-[#FAF6F0] border-[#1E1C1A]'
+                        : 'bg-white text-[#3F3B36] border-[#E6DFD3] hover:border-[#D5CCC0]'
+                    }`}
+                  >
+                    <button type="button" onClick={() => switchArtboard(ab.id)}>
+                      {ab.name}
+                    </button>
+                    <span className="font-mono text-[10px] opacity-70 tabular-nums">
+                      {ab.width}×{ab.height}
+                    </span>
+                    {project.artboards.length > 1 && (
+                      <button
+                        type="button"
+                        onClick={() => deleteArtboard(ab.id)}
+                        aria-label={`Delete ${ab.name}`}
+                        className="ml-1 opacity-70 hover:opacity-100"
+                      >
+                        <Trash2 className="w-3 h-3" />
+                      </button>
+                    )}
+                  </div>
+                );
+              })}
+
+              <button
+                type="button"
+                onClick={addArtboard}
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-dashed border-[#D5CCC0] hover:border-[#E85D4A] text-xs font-medium text-[#57524C] hover:text-[#E85D4A] whitespace-nowrap"
+              >
+                <Plus className="w-3.5 h-3.5" />
+                Add Artboard
+              </button>
+              <button
+                type="button"
+                onClick={duplicateArtboard}
+                title="Duplicate active artboard"
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-[#E6DFD3] text-xs font-medium text-[#57524C] hover:text-[#1E1C1A] whitespace-nowrap"
+              >
+                <Copy className="w-3 h-3" />
+                Duplicate
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <PropertiesPanel
+          artboard={activeArtboard}
+          selected={selectedState}
+          cropMode={cropMode}
+          onUpdateArtboard={updateArtboard}
+          onUpdateArtboardBg={updateArtboardBg}
+          onUpdateObject={updateSelectedObject}
+          onUpdateFillGradient={(type, start, end, angle) => {
+            const canvas = fabricRef.current;
+            const active = canvas?.getActiveObject();
+            if (!canvas || !active) return;
+            applyFillGradient(active, type, start, end, angle);
+            canvas.requestRenderAll();
+            syncLayersAndSelection();
+            pushHistory();
+          }}
+          onToggleShadow={(enabled, blur) => {
+            const canvas = fabricRef.current;
+            const active = canvas?.getActiveObject();
+            if (!canvas || !active) return;
+            toggleObjectShadow(active, enabled, blur);
+            canvas.requestRenderAll();
+            syncLayersAndSelection();
+            pushHistory();
+          }}
+          onAlign={(dir) => {
+            const canvas = fabricRef.current;
+            if (!canvas) return;
+            alignObjects(canvas, dir);
+            syncLayersAndSelection();
+            pushHistory();
+          }}
+          onFlip={(axis) => {
+            const canvas = fabricRef.current;
+            const active = canvas?.getActiveObject();
+            if (!canvas || !active) return;
+            if (axis === 'x') active.set('flipX', !active.flipX);
+            else active.set('flipY', !active.flipY);
+            canvas.requestRenderAll();
+            pushHistory();
+          }}
+          onArrange={(action) => {
+            const canvas = fabricRef.current;
+            const active = canvas?.getActiveObject();
+            if (!canvas || !active) return;
+            if (action === 'front') canvas.bringObjectToFront(active);
+            if (action === 'forward') canvas.bringObjectForward(active);
+            if (action === 'backward') canvas.sendObjectBackwards(active);
+            if (action === 'back') canvas.sendObjectToBack(active);
+            canvas.requestRenderAll();
+            syncLayersAndSelection();
+            pushHistory();
+          }}
+          onDuplicate={handleDuplicate}
+          onDelete={handleDeleteSelected}
+          onGroup={() => {
+            const canvas = fabricRef.current;
+            if (canvas && groupSelectedObjects(canvas)) {
+              syncLayersAndSelection();
+              pushHistory();
+            }
+          }}
+          onUngroup={() => {
+            const canvas = fabricRef.current;
+            if (canvas && ungroupSelectedObject(canvas)) {
+              syncLayersAndSelection();
+              pushHistory();
+            }
+          }}
+          onToggleLock={() => {
+            const canvas = fabricRef.current;
+            const active = canvas?.getActiveObject() as (FabricObject & { locked?: boolean }) | undefined;
+            if (!canvas || !active) return;
+            const nextLocked = !active.locked;
+            active.locked = nextLocked;
+            active.set({ selectable: !nextLocked, evented: !nextLocked });
+            if (nextLocked) canvas.discardActiveObject();
+            canvas.requestRenderAll();
+            syncLayersAndSelection();
+            pushHistory();
+          }}
+          onStartCrop={startCropMode}
+          onApplyCrop={applyCropMode}
+          onCancelCrop={cancelCropMode}
+          onResetCrop={resetCrop}
+          onUpdateImageFilter={updateImageFilters}
+        />
+      </div>
+
+      {/* Shortcuts Modal */}
+      {shortcutsOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#151311]/55 p-4"
+          role="dialog"
+          aria-modal="true"
+        >
+          <div className="bg-white border border-[#E6DFD3] rounded-2xl max-w-md w-full p-6 shadow-xl">
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="font-display text-lg font-bold text-[#1E1C1A]">Keyboard Shortcuts</h2>
+              <button
+                type="button"
+                onClick={() => setShortcutsOpen(false)}
+                className="p-1 text-[#756F67] hover:text-[#1E1C1A]"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="space-y-2 text-xs">
+              {[
+                ['Undo / Redo', 'Ctrl+Z / Ctrl+Shift+Z'],
+                ['Copy / Paste / Duplicate', 'Ctrl+C / Ctrl+V / Ctrl+D'],
+                ['Group / Ungroup', 'Ctrl+G / Ctrl+Shift+G'],
+                ['Save Project', 'Ctrl+S'],
+                ['Delete Selected', 'Delete or Backspace'],
+                ['Nudge 1px / 10px', 'Arrow / Shift+Arrow'],
+                ['Select / Pan Mode', 'V / H'],
+                ['Zoom In / Out / Fit', 'Ctrl+= / Ctrl+- / Ctrl+0'],
+              ].map(([label, keys]) => (
+                <div
+                  key={label}
+                  className="flex items-center justify-between py-2 border-b last:border-b-0 border-[#E6DFD3]"
+                >
+                  <span className="text-[#3F3B36] font-medium">{label}</span>
+                  <span className="font-mono text-[#1E1C1A] bg-[#FAF6F0] px-2 py-0.5 rounded border border-[#E6DFD3]">
+                    {keys}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
