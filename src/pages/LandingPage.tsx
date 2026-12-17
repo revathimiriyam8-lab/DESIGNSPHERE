@@ -672,3 +672,138 @@ export function LandingPage({
                       <div className="flex items-center gap-3">
                         <span
                           className="w-10 h-10 rounded-full shrink-0"
+                          style={{ backgroundColor: tpl.accentColor === '#1E1C1A' ? '#E85D4A' : tpl.accentColor }}
+                        />
+                        <p className="font-display text-lg font-bold leading-snug">{tpl.title}</p>
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                <div className="p-5 flex-1 flex flex-col justify-between gap-4">
+                  <div>
+                    <div className="flex items-center gap-2 text-xs text-[#57524C]">
+                      <span>{tpl.category}</span>
+                      <span aria-hidden="true">·</span>
+                      <span className="font-mono tabular-nums">
+                        {tpl.width} × {tpl.height}
+                      </span>
+                      <span aria-hidden="true">·</span>
+                      <span className="tabular-nums">
+                        {tpl.artboards.length} {tpl.artboards.length === 1 ? 'artboard' : 'artboards'}
+                      </span>
+                    </div>
+                    <h3 className="mt-1.5 font-display text-lg font-semibold text-[#1E1C1A]">
+                      {tpl.title}
+                    </h3>
+                    <p className="mt-1 text-sm text-[#57524C] leading-relaxed">{tpl.description}</p>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => onUseTemplateFromLanding(tpl.id)}
+                    className="w-full py-2 px-4 text-xs font-semibold text-[#1E1C1A] bg-white hover:bg-[#E85D4A] hover:text-white border border-[#D5CCC0] hover:border-[#E85D4A] rounded-lg transition-colors whitespace-nowrap"
+                  >
+                    Use This Template
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Informational Pricing Section */}
+      <section id="pricing" className="max-w-[1240px] mx-auto px-6 py-16 lg:py-24">
+        <div className="max-w-2xl mb-12">
+          <p className="text-xs font-mono uppercase tracking-[0.14em] text-[#E85D4A]">
+            Plans Overview · Informational Only
+          </p>
+          <h2 className="mt-2 font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#1E1C1A]">
+            Transparent creative plans for every studio size
+          </h2>
+          <p className="mt-3 text-sm text-[#57524C]">
+            All editing, multi-artboard, brand kit, and export capabilities run locally in your browser at zero cost inside this application.
+          </p>
+        </div>
+
+        <div className="grid md:grid-cols-3 gap-6">
+          {[
+            {
+              name: 'Starter Solo',
+              audience: 'For independent creators',
+              price: '$0',
+              cadence: 'Local workspace',
+              specs: [
+                'Unlimited local artboards & projects',
+                'PNG, SVG & JSON file exports',
+                'Color palette generator & contrast tools',
+                'Browser IndexedDB persistence',
+              ],
+              featured: false,
+            },
+            {
+              name: 'Studio Pro',
+              audience: 'For brand designers & freelancers',
+              price: '$18',
+              cadence: 'per month (informational)',
+              specs: [
+                'Multiple custom Brand Kits & typography sets',
+                'Version snapshots & instant rollback',
+                'High-DPI 2x export & custom crop frames',
+                'Full workspace backup & JSON restore',
+              ],
+              featured: true,
+            },
+            {
+              name: 'Atelier Team',
+              audience: 'For multi-disciplinary teams',
+              price: '$42',
+              cadence: 'per month (informational)',
+              specs: [
+                'Portable .json project handoff packages',
+                'Shared template library conventions',
+                'Dedicated client folder organization',
+                'Priority design system guidelines',
+              ],
+              featured: false,
+            },
+          ].map((plan) => (
+            <div
+              key={plan.name}
+              className={`rounded-2xl p-7 border flex flex-col justify-between ${
+                plan.featured
+                  ? 'bg-[#1E1C1A] text-[#FAF6F0] border-[#1E1C1A]'
+                  : 'bg-white text-[#1E1C1A] border-[#E6DFD3]'
+              }`}
+            >
+              <div>
+                <p className={`text-xs font-mono ${plan.featured ? 'text-[#E85D4A]' : 'text-[#57524C]'}`}>
+                  {plan.audience}
+                </p>
+                <h3 className="mt-1.5 font-display text-2xl font-bold">{plan.name}</h3>
+                <div className="mt-4 flex items-baseline gap-2">
+                  <span className="font-display text-4xl font-bold tabular-nums">{plan.price}</span>
+                  <span className={`text-xs ${plan.featured ? 'text-[#D5CCC0]' : 'text-[#57524C]'}`}>
+                    {plan.cadence}
+                  </span>
+                </div>
+                <ul className="mt-6 space-y-2.5 text-sm">
+                  {plan.specs.map((spec) => (
+                    <li
+                      key={spec}
+                      className={`pb-2.5 border-b last:border-b-0 ${
+                        plan.featured ? 'border-white/10 text-[#FAF6F0]/90' : 'border-[#E6DFD3] text-[#3F3B36]'
+                      }`}
+                    >
+                      {spec}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => onNavigate(session ? '#/dashboard' : '#/register')}
+                className={`mt-7 w-full py-2.5 px-4 text-sm font-semibold rounded-lg transition-colors whitespace-nowrap ${
+                  plan.featured
